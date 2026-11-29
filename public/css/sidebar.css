@@ -16,12 +16,13 @@ body {
 }
 
 header {
-    padding: 15px 36px;
     display: flex;
     align-items: center;
+    padding: 12px 12px;
     justify-content: center;
     background-color: var(--cor-primaria);
     position: sticky;
+    min-height: 90px;
     top: 0px;
     z-index: 1000;
 }
@@ -32,6 +33,12 @@ header {
     width: 100%;
     max-width: 1440px;
     align-items: center;
+}
+
+.header-container img {
+    position: fixed;
+    left: 24px;
+    top: 24px;
 }
 
 .container {

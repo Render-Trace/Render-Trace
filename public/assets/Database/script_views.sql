@@ -285,8 +285,7 @@ GROUP BY t.fk_empresa, t.id;
 SELECT dt, manha, tarde, noite
 FROM vw_grafico_geral
 WHERE fk_empresa = ${empresaId}
-AND dt BETWEEN '${dataInicio}' AND '${dataFim}'
-ORDER BY dt;
+AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
 
 -- GRÁFICO DA TOLVA INDIVIDUAL
 -- Igual ao anterior, mas só de UMA tolva específica.
@@ -295,8 +294,7 @@ SELECT dt, manha, tarde, noite
 FROM vw_grafico_tolva
 WHERE fk_empresa = ${empresaId}
 AND fk_tolva = ${tolvaId}
-AND dt BETWEEN '${dataInicio}' AND '${dataFim}'
-ORDER BY dt;
+AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
 
 -- TABELA DA VISÃO GERAL
 -- Busca, por dia, quantos alertas de ociosidade, quantos de sobrecarga
@@ -305,8 +303,7 @@ ORDER BY dt;
 SELECT dt, alertas_ociosidade, alertas_sobrecarga, alertas_totais
 FROM vw_tabela_geral
 WHERE fk_empresa = ${empresaId}
-AND dt BETWEEN '${dataInicio}' AND '${dataFim}'
-ORDER BY dt;
+AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
 
 -- TABELA DA TOLVA INDIVIDUAL
 -- Igual à tabela anterior, mas só de UMA tolva específica.
@@ -315,8 +312,7 @@ SELECT dt, alertas_ociosidade, alertas_sobrecarga, alertas_totais
 FROM vw_tabela_tolva
 WHERE fk_empresa = ${empresaId}
 AND fk_tolva = ${tolvaId}
-AND dt BETWEEN '${dataInicio}' AND '${dataFim}'
-ORDER BY dt;
+AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
 
 -- TABELA DO RANKING DAS TOLVAS (HOJE)
 -- Busca quantos minutos cada tolva da empresa ficou em alerta hoje,
