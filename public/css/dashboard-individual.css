@@ -489,7 +489,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border: 1px solid #D9E1E5;
     border-radius: 25px;
     padding: 16px 16px 28px 16px;
-    margin-top: 20px;
     background-color: var(--cor-branca);
     border-bottom: 3px solid var(--cor-primaria);
     height: 400px;
