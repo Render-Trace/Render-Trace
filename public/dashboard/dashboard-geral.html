@@ -186,71 +186,7 @@
                     </div>
 
 
-                    <div class="container-grafico-2">
-
-
-                        <div class="area-grafico-2">
-
-                            <div class="grafico-cabecalho h3">
-                                <h3>Tempo total em alerta de todas tolvas (hoje)</h3>
-                            </div>
-
-                            <div class="conteudo-grafico-rosquinha">
-
-                                <div class="canvas-container-2">
-                                    <canvas id="grafico-doughnut"></canvas>
-                                </div>
-
-                                <div class="legendas-grafico-2">
-                                    <div class="linha-legenda alerta-ociosidade">
-                                        <div class="dados-legenda"><strong>84min</strong><span>26%</span></div>
-                                        <h4>Ociosidade</h4>
-                                    </div>
-
-                                    <div class="linha-legenda alerta-sobrecarga">
-                                        <div class="dados-legenda"><strong>235min</strong><span>74%</span></div>
-                                        <h4>Sobrecarga</h4>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="container-ranking-tolvas">
-
-                            <div class="card-titulo">
-                                <h3>Ranking das tolvas sobre o tempo em alerta (hoje)</h3>
-                            </div>
-
-                            <div class="card-relatorio">
-                                <div class="linha-titulo">
-                                    <span>Ranking</span><span>Tolva</span><span>Tempo em Alerta</span>
-                                </div>
-                                <div class="linha-relatorio">
-                                    <span>1</span><strong>Tolva 1</strong><strong>140min</strong>
-                                </div>
-                                <div class="linha-relatorio">
-                                    <span>2</span><strong>Tolva 2</strong><strong>100min</strong>
-                                </div>
-                                <div class="linha-relatorio">
-                                    <span>3</span><strong>Tolva 3</strong><strong>55min</strong>
-                                </div>
-                                <div class="linha-relatorio">
-                                    <span>4</span><strong>Tolva 4</strong><strong>24min</strong>
-                                </div>
-                                <div class="linha-relatorio">
-                                    <span> </span><strong> </strong><strong> </strong>
-                                </div>
-                            </div>
-
-                        </div>
-
-
-
-                    </div>
+                    
 
                     <div class="grafico-alerta">
                         <h3>Quantidade de alertas por turno (semana)</h3>
@@ -343,7 +279,7 @@
 
             ctx.font = 'bold 38px Poppins';
             ctx.fillStyle = '#000000';
-            ctx.fillText('319min', centroX, centroY - 95);
+            ctx.fillText('10 alertas', centroX, centroY - 95);
 
             ctx.font = 'Bold 20px Poppins';
             ctx.fillStyle = '#000000';
@@ -499,7 +435,7 @@
         data: {
             labels: ['Sobrecarga', 'Ociosidade'],
             datasets: [{
-                data: [235, 84],
+                data: [6, 4],
                 backgroundColor: ['#D02A2D', '#666'],
                 borderWidth: 0
             }]
