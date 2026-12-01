@@ -168,7 +168,7 @@
                     <div class="kpi-row">
 
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Total de tolvas</span>
-                            <span class="kpi-info" style="color: #000000;">4</span>
+                            <span class="kpi-info" style="color: #000000;" id="total_tolvas">0</span>
                             <span class="kpi-descricao" style="color: #000000;">Quantidade de tolvas da planta</span>
                         </span>
 
@@ -283,13 +283,15 @@
                 var totalTolvas = qtdAlertas.tolvas_alerta;
                 var totalSobrecarga = qtdAlertas.tolvas_sobrecarga;
                 var totalOciosidade = qtdAlertas.tolvas_ociosas;
+                var totalTolvas = qtdAlertas.tolvas_totais;
             
                 console.log('total tolvas: ' + totalTolvas)
                
                 
                 tolvas_disparados.innerHTML = totalTolvas;
                 alertas_sobrecarga.innerHTML = totalSobrecarga;
-                alertas_ociosidade.innerHTML = totalOciosidade
+                alertas_ociosidade.innerHTML = totalOciosidade;
+                total_tolvas.innerHTML = totalTolvas;
             
             })
             .catch(function (erro) {
