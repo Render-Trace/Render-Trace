@@ -7,4 +7,8 @@ router.get("/qtd-alertas/:idEmpresa", function (req, res) {
     geralController.alertasAtualmente(req, res);
 });
 
+router.get("/pior-alertas/:idEmpresa", function (req, res) {
+    geralController.tolvaMaisCritica(req, res);
+});
+
 module.exports = router;

@@ -181,8 +181,8 @@
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Tolva mais crítica
                                 atualmente</span>
                             <span class="kpi-info" style="color: #D02A2D;">Tolva <span id="pior_tolva">0</span></span>
-                            <span class="kpi-descricao" style="color: #000000;"><span id="tipo_alerta">Sobrecarga</span> agora |
-                             <span id="piorPercentual">86</span>% de
+                            <span class="kpi-descricao" style="color: #000000;"><span id="tipo_alerta">0</span> agora |
+                             <span id="piorPercentual">0</span>% de
                                 ocupação</span>
                         </span>
 
@@ -269,30 +269,28 @@
 <script>
     var idEmpresa = sessionStorage.ID_EMPRESA;
 
-    carregarQuantidadeAlertas(idEmpresa)
+    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
+        carregarQuantidadeAlertas(idEmpresa);
+        tolvaEmPiorEstado(idEmpresa);
+    } else {
+        console.error("Empresa ausente ou inválida. Faça login novamente.");
+    }
     
     function carregarQuantidadeAlertas(idEmpresa) {
         fetch(`/geral/qtd-alertas/${idEmpresa}`)
         .then(function (resposta) {
-            return resposta.json()
+            if (!resposta.ok) {
+                throw new Error("Erro HTTP " + resposta.status);
+            }
+            return resposta.json();
         })
             .then(function (dados) {
-                console.log('dados: ' + dados)
-                var resposta = dados
-                var qtdAlertas = resposta[0]
+                var qtdAlertas = dados[0] || {};
 
-                var totalTolvasEmAlerta = qtdAlertas.tolvas_alerta;
-                var totalSobrecarga = qtdAlertas.tolvas_sobrecarga;
-                var totalOciosidade = qtdAlertas.tolvas_ociosas;
-                var totalTolvas = qtdAlertas.tolvas_totais;
-            
-                console.log('total tolvas: ' + totalTolvas)
-               
-                
-                tolvas_disparados.innerHTML = totalTolvasEmAlerta;
-                alertas_sobrecarga.innerHTML = totalSobrecarga;
-                alertas_ociosidade.innerHTML = totalOciosidade;
-                total_tolvas.innerHTML = totalTolvas;
+                document.getElementById("tolvas_disparados").textContent = qtdAlertas.tolvas_alerta ?? 0;
+                document.getElementById("alertas_sobrecarga").textContent = qtdAlertas.tolvas_sobrecarga ?? 0;
+                document.getElementById("alertas_ociosidade").textContent = qtdAlertas.tolvas_ociosas ?? 0;
+                document.getElementById("total_tolvas").textContent = qtdAlertas.tolvas_totais ?? 0;
             
             })
             .catch(function (erro) {
@@ -303,28 +301,21 @@
     function tolvaEmPiorEstado(idEmpresa) {
         fetch(`/geral/pior-alertas/${idEmpresa}`)
         .then(function (resposta) {
-            return resposta.json()
+            if (!resposta.ok) {
+                throw new Error("Erro HTTP " + resposta.status);
+            }
+            return resposta.json();
         })
             .then(function (dados) {
-                console.log('dados: ' + dados)
-                var resposta = dados
-                var tolva = dados[0]
+                var tolva = dados[0];
 
-                var PiorAlerta = tolva.fk_tolva;
-                var TipoAlerta = tolva.estado;
-                var PorcentagemOcupacao = tolva.percentual;
-            
-                console.log('total tolvas: ' + totalTolvas)
-               
-                
-                pior_tolva.innerHTML = PiorAlerta;
-                alertas_sobrecarga.innerHTML = totalSobrecarga;
-                alertas_ociosidade.innerHTML = totalOciosidade;
-                total_tolvas.innerHTML = totalTolvas;
+                pior_tolva.innerHTML =  tolva.fk_tolva; 
+                tipo_alerta.innerHTML =  tolva.estado; 
+                piorPercentual.innerHTML =  Number(tolva.percentual).toFixed(2);
             
             })
             .catch(function (erro) {
-                console.log("Erro ao carregar quantidade de alertas:", erro);
+                console.log("Erro ao carregar tolva mais crítica:", erro);
             });
     }
 

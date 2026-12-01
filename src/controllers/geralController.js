@@ -1,69 +1,79 @@
 var geralModel = require("../models/geralModel");
-
+var database = require("../database/config");
 
 function alertasAtualmente(req, res) {
-    // Crie uma variável que vá recuperar os valores do arquivo cadastro.html
-    var idEmpresa = req.params.idEmpresa;
+    var idEmpresa = Number(req.params.idEmpresa);
 
-    // Faça as validações dos valores
-    if (idEmpresa == undefined) {
-        res.status(400).send("Você não está vinculado a uma empresa!");
-    } else {
-
-        // Passe os valores como parâmetro e vá para o arquivo geralModel.js
-        geralModel.tolvasEmAlerta(idEmpresa)
-            .then(
-                function (resultado) {
-
-                    if (resultado.length > 0) {
-                        res.status(200).json(resultado);
-                    } else {
-                        res.status(204).send("Sem tolvas em alerta");
-                    }
-
-                }
-            ).catch(
-                function (erro) {
-                    console.log(erro);
-                    console.log(
-                        "\nHouve um erro ao listar as tolvas! Erro: ",
-                        erro.sqlMessage
-                    );
-                    res.status(500).json(erro.sqlMessage);
-                }
-            );
+    if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+        return res.status(400).json({
+            mensagem: "Empresa inválida."
+        });
     }
-    
-    
 
+    geralModel.tolvasEmAlerta(idEmpresa)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar quantidade de alertas:", erro);
 
-        // Passe os valores como parâmetro e vá para o arquivo geralModel.js
-        geralModel.tolvaMaisCritica(idEmpresa)
-            .then(
-                function (resultado) {
+            res.status(500).json({
+                mensagem: "Erro ao buscar quantidade de alertas."
+            });
+        });
+}
 
-                    if (resultado.length > 0) {
-                        res.status(200).json(resultado);
-                    } else {
-                        res.status(204).send("Sem tolvas em alerta");
-                    }
+function tolvaMaisCritica(req, res) {
+    var idEmpresa = Number(req.params.idEmpresa);
 
-                }
-            ).catch(
-                function (erro) {
-                    console.log(erro);
-                    console.log(
-                        "\nHouve um erro ao listar as tolvas! Erro: ",
-                        erro.sqlMessage
-                    );
-                    res.status(500).json(erro.sqlMessage);
-                }
-            );
-        }
-        
-    
+    if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+        return res.status(400).json({
+            mensagem: "Empresa inválida."
+        });
+    }
 
+    // Busca a ocupação atual para a KPI, seguindo a ordem de criticidade da página.
+    var instrucaoSql = `
+        SELECT
+            id_tolva AS fk_tolva,
+            perc_cheia AS percentual,
+            CASE
+                WHEN perc_cheia >= 85 THEN 'Sobrecarga'
+                WHEN perc_cheia < 10 THEN 'Ociosidade'
+                WHEN perc_cheia >= 70 THEN 'Atenção'
+                ELSE 'Normal'
+            END AS estado
+        FROM vw_infos_tolvas_individuais
+        WHERE fk_empresa = ${idEmpresa}
+        ORDER BY
+            CASE
+                WHEN perc_cheia >= 85 THEN 1
+                WHEN perc_cheia < 10 THEN 2
+                WHEN perc_cheia >= 70 THEN 3
+                ELSE 4
+            END,
+            CASE
+                WHEN perc_cheia < 10 THEN perc_cheia
+                ELSE -perc_cheia
+            END,
+            id_tolva
+        LIMIT 1;
+    `;
+
+    database.executar(instrucaoSql)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar tolva mais crítica:", erro);
+
+            res.status(500).json({
+                mensagem: "Erro ao buscar tolva mais crítica."
+            });
+        });
+}
 
 module.exports = {
-    alertasAtualmente
-}
+    alertasAtualmente,
+    tolvaMaisCritica
+};
