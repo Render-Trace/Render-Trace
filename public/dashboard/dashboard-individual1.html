@@ -379,6 +379,7 @@
             .then(function (dados) {
                 var tempo = dados || {};
                 var total = tempo.alerta_atual;
+                var inicioAlerta = tempo.inicio
                 var h3Atual = document.getElementById("h3_atual");
 
                 if (isNaN(Number(total))) {
@@ -396,7 +397,7 @@
                         h3Atual.style.color = "#D02A2D"
                     }
                     document.getElementById("h5_atual").textContent =
-                    `Testando 123`;
+                    `Alerta iniciado às ${inicioAlerta}`;
                 }
 
                 

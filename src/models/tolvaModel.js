@@ -44,7 +44,9 @@ function buscarTempoAlerta(idEmpresa, idTolva) {
         when perc_cheia >= 85 then (SELECT duracao_minutos FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1)
         when perc_cheia < 10 then (SELECT duracao_minutos FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1)
         else 'Sem alerta'
-        end as alerta_atual
+        end as alerta_atual,
+        TIME((SELECT inicio_alerta FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1))
+        inicio
         from vw_infos_tolvas_individuais it
         WHERE fk_empresa = ${idEmpresa}
           AND id_tolva = ${idTolva}
