@@ -137,13 +137,34 @@
 
 
     -- // KPI Alertas Disparados Hoje, KPI Alerta Mais Longo (DASHBOARD INDIVIDUAL) - Filtrar pelo id_tolva, id_empresa e inicio_alerta (Últimas 24 Horas) // --
-    CREATE OR REPLACE VIEW vw_alertas_por_tolva AS
-    SELECT id_tolva, id_empresa, COUNT(id_alerta) alertas_total,
-    SUM(CASE WHEN tipo_alerta = 'Sobrecarga' THEN 1 ELSE 0 END) alertas_sobrecarga,
-    SUM(CASE WHEN tipo_alerta = 'Ociosidade' THEN 1 ELSE 0 END) alertas_ociosidade FROM vw_alertas
-    GROUP BY id_tolva, id_empresa;
+    -- CREATE OR REPLACE VIEW vw_alertas_por_tolva AS
+    -- SELECT id_tolva, id_empresa, COUNT(id_alerta) alertas_total,
+    -- SUM(CASE WHEN tipo_alerta = 'Sobrecarga' THEN 1 ELSE 0 END) alertas_sobrecarga,
+    -- SUM(CASE WHEN tipo_alerta = 'Ociosidade' THEN 1 ELSE 0 END) alertas_ociosidade FROM vw_alertas
+    -- GROUP BY id_tolva, id_empresa;
 
-    SELECT * FROM vw_alertas_por_tolva;
+    -- SELECT * FROM vw_alertas_por_tolva;
+    CREATE OR REPLACE VIEW vw_tempo_alerta_por_tolva AS
+SELECT
+    t.id AS id_tolva,
+    t.fk_empresa AS id_empresa,
+
+    COALESCE(SUM(a.duracao_minutos), 0) AS tempo_alerta_total,
+
+    COALESCE(SUM(
+        IF(a.tipo_alerta = 'Sobrecarga', a.duracao_minutos, 0)
+    ), 0) AS tempo_sobrecarga_total,
+
+    COALESCE(SUM(
+        IF(a.tipo_alerta = 'Ociosidade', a.duracao_minutos, 0)
+    ), 0) AS tempo_ociosidade_total
+
+FROM tolva t
+LEFT JOIN vw_alertas a
+    ON a.id_tolva = t.id
+    AND a.id_empresa = t.fk_empresa
+
+GROUP BY t.id, t.fk_empresa;
 
 
     -- // GRÁFICO ROSQUINHA (DASH GERAL) - Filtrar o select pelo id_empresa e id_tolva // --

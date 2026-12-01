@@ -157,7 +157,7 @@
                                 <div class="card-estado">
                                     <p>Estado de Operação Atual</p>
                                     <h3 id="h3_estado">--</h3>
-                                    <h5>Condição atual de operação</h5>
+                                    <h5 id="h5_estado">Condição atual de operação</h5>
                                 </div>
                                 <div class="card-estado">
                                     <p>Tempo Acumulado em Alerta</p>
@@ -330,6 +330,7 @@
             .then(lerRespostaKpi)
             .then(function (dados) {
                 var h3Estado = document.getElementById("h3_estado");
+                var h5Estado = document.getElementById("h5_estado");
                 if (!dados || dados.perc_cheia == null) {
                     h3Estado.textContent = "Sem leitura";
                     h3Estado.style.color = "#747474";
@@ -348,6 +349,8 @@
                 }
                 h3Estado.textContent = estado;
                 h3Estado.style.color = cor;
+
+                h5Estado.textContent = `ocupação atual ${perc}%`
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar estado atual:", erro);
@@ -378,9 +381,11 @@
             .then(lerRespostaKpi)
             .then(function (dados) {
                 var alertas = dados || {};
+
                 var total = Number(alertas.alertas_total || 0);
                 var sobrecarga = Number(alertas.alertas_sobrecarga || 0);
                 var ociosidade = Number(alertas.alertas_ociosidade || 0);
+                
                 document.getElementById("h3_disparados").textContent = total;
                 document.getElementById("h5_disparados").textContent =
                     `${sobrecarga} Sobrecarga | ${ociosidade} Ociosidade`;

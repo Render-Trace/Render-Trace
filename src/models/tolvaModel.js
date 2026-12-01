@@ -29,10 +29,10 @@ function buscarEstadoAtual(idEmpresa, idTolva) {
 
 function buscarQuantidadeAlertas(idEmpresa, idTolva) {
     var instrucaoSql = `
-        SELECT COUNT(*) AS alertas_total
-        FROM vw_alertas
+        SELECT alertas_total, alertas_sobrecarga, alertas_ociosidade
+        FROM vw_alertas_por_tolva
         WHERE id_empresa = ${idEmpresa}
-        AND id_tolva = ${idTolva};
+          AND id_tolva = ${idTolva};
     `;
 
     return database.executar(instrucaoSql);
@@ -40,10 +40,13 @@ function buscarQuantidadeAlertas(idEmpresa, idTolva) {
 
 function buscarTempoAlerta(idEmpresa, idTolva) {
     var instrucaoSql = `
-        SELECT SUM(duracao_minutos) AS tempo_alerta_total
-        FROM vw_alertas
+       SELECT
+            tempo_alerta_total,
+            tempo_sobrecarga_total,
+            tempo_ociosidade_total
+        FROM vw_tempo_alerta_por_tolva
         WHERE id_empresa = ${idEmpresa}
-        AND id_tolva = ${idTolva};
+          AND id_tolva = ${idTolva};
     `;
     return database.executar(instrucaoSql);
 }
