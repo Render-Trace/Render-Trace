@@ -135,7 +135,7 @@
             } else {
 
                 console.log("Houve um erro ao tentar realizar o login!");
-
+div_mensagem2.innerHTML = `<span style="color: #FF0000;">Email ou senha inválidos</span>`
                 resposta.text().then(texto => {
                     console.error(texto);
                 });
