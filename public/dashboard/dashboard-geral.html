@@ -280,7 +280,7 @@
                 var resposta = dados
                 var qtdAlertas = resposta[0]
 
-                var totalTolvas = qtdAlertas.tolvas_alerta;
+                var totalTolvasEmAlerta = qtdAlertas.tolvas_alerta;
                 var totalSobrecarga = qtdAlertas.tolvas_sobrecarga;
                 var totalOciosidade = qtdAlertas.tolvas_ociosas;
                 var totalTolvas = qtdAlertas.tolvas_totais;
@@ -288,7 +288,7 @@
                 console.log('total tolvas: ' + totalTolvas)
                
                 
-                tolvas_disparados.innerHTML = totalTolvas;
+                tolvas_disparados.innerHTML = totalTolvasEmAlerta;
                 alertas_sobrecarga.innerHTML = totalSobrecarga;
                 alertas_ociosidade.innerHTML = totalOciosidade;
                 total_tolvas.innerHTML = totalTolvas;
