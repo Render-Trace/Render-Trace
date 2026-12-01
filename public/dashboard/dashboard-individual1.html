@@ -18,7 +18,7 @@
     <title>Render Trace | Dashboard</title>
 </head>
 
-<body onload="validarSessao(); carregarKpisTolva();">
+<body onload="validarSessao(); carregarKpisTolva(); carregarGraficos();">
 
     <header>
         <div class="header-container">
@@ -161,7 +161,7 @@
                                     <h5 id="h5_estado">Condição atual de operação</h5>
                                 </div>
                                 <div class="card-estado">
-                                    <p>Tempo Acumulado em Alerta</p>
+                                    <p>Tempo Acumulado no Alerta Atual</p>
                                     <h3 id="h3_atual" style="color: #7ED957;;"></h3>
                                     <h5 id="h5_atual">Minutos acumulados em alerta</h5>
                                 </div>
@@ -305,6 +305,16 @@
         carregarTempoAlerta(idEmpresa, idTolva);
         carregarQuantidadeAlertas(idEmpresa, idTolva);
         carregarAlertaMaisLongo(idEmpresa, idTolva);
+    }
+
+    function carregarGraficos () {
+        var idEmpresa = sessionStorage.ID_EMPRESA;
+        var idTolva = document.getElementById("select_tolva").value;
+
+        if (idTolva == "visao_ampla") return;
+
+        console.log('MUDOU')
+
         carregarLeituras(idEmpresa, idTolva);
     }
 
@@ -356,7 +366,7 @@
                 h3Estado.textContent = estado;
                 h3Estado.style.color = cor;
 
-                h5Estado.textContent = `ocupação atual ${perc}%`
+                h5Estado.textContent = `Ocupação atual ${perc}%`
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar estado atual:", erro);
@@ -364,18 +374,32 @@
     }
 
     function carregarTempoAlerta(idEmpresa, idTolva) {
-        return fetch(`/tolvas/tempo-alerta/${idEmpresa}/${idTolva}`)
+        return fetch(`/tolvas/alerta-atual/${idEmpresa}/${idTolva}`)
             .then(lerRespostaKpi)
             .then(function (dados) {
                 var tempo = dados || {};
-                var total = Number(tempo.tempo_alerta_total || 0);
-                var sobrecarga = Number(tempo.tempo_sobrecarga_total || 0);
-                var ociosidade = Number(tempo.tempo_ociosidade_total || 0);
+                var total = tempo.alerta_atual;
                 var h3Atual = document.getElementById("h3_atual");
-                h3Atual.textContent = `${total}min`;
-                h3Atual.style.color = total > 0 ? "#D02A2D" : "#7ED957";
-                document.getElementById("h5_atual").textContent =
-                    `${sobrecarga}min Sobrecarga | ${ociosidade}min Ociosidade`;
+
+                if (isNaN(Number(total))) {
+                    h3Atual.textContent = `${total}`;
+                    h3Atual.style.color = "#7ED957";
+                    document.getElementById("h5_atual").textContent =
+                    `Sem alerta no momento`;
+                } else {
+                     h3Atual.textContent = `${total}min`;
+                    if (total < 10) {
+                        h3Atual.style.color = "#7ED957"
+                    } else if (total < 20) {
+                        h3Atual.style.color = "#FFA246"
+                    } else {
+                        h3Atual.style.color = "#D02A2D"
+                    }
+                    document.getElementById("h5_atual").textContent =
+                    `Testando 123`;
+                }
+
+                
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar tempo em alerta:", erro);
@@ -423,18 +447,8 @@
 
     function mudarDashboard() {
         let tolva = select_tolva.value
-
-        if (tolva == 'visao_ampla') {
-            window.location = 'dashboard-geral.html'
-        } else if (tolva == 1) {
-            window.location = 'dashboard-individual1.html'
-        } else if (tolva == 2) {
-            window.location = 'dashboard-individual2.html'
-        } else if (tolva == 3) {
-            window.location = 'dashboard-individual3.html'
-        } else if (tolva == 4) {
-            window.location = 'dashboard-individual4.html'
-        }
+        carregarGraficos()
+        carregarKpisTolva()
     }
 
     
