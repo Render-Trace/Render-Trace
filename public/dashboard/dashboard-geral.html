@@ -174,8 +174,8 @@
 
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Tolvas em alerta
                                 atualmente</span>
-                            <span class="kpi-info" style="color: #D02A2D;">2</span>
-                            <span class="kpi-descricao" style="color: #000000;">1 Sobrecarga | 1 Ociosidade</span>
+                            <span class="kpi-info" style="color: #D02A2D;" id="tolvas_disparados">0</span>
+                            <span class="kpi-descricao" style="color: #000000;" ><span id="alertas_sobrecarga"> 0</span> Sobrecarga | <span id="alertas_ociosidade">0</span> Ociosidade</span>
                         </span>
 
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Tolva mais crítica
@@ -266,6 +266,36 @@
 </html>
 
 <script>
+    var idEmpresa = sessionStorage.ID_EMPRESA;
+
+    carregarQuantidadeAlertas(idEmpresa)
+    
+    function carregarQuantidadeAlertas(idEmpresa) {
+        fetch(`/geral/qtd-alertas/${idEmpresa}`)
+        .then(function (resposta) {
+            return resposta.json()
+        })
+            .then(function (dados) {
+                console.log('dados: ' + dados)
+                var resposta = dados
+                var qtdAlertas = resposta[0]
+
+                var totalTolvas = qtdAlertas.tolvas_alerta;
+                var totalSobrecarga = qtdAlertas.tolvas_sobrecarga;
+                var totalOciosidade = qtdAlertas.tolvas_ociosas;
+            
+                console.log('total tolvas: ' + totalTolvas)
+               
+                
+                tolvas_disparados.innerHTML = totalTolvas;
+                alertas_sobrecarga.innerHTML = totalSobrecarga;
+                alertas_ociosidade.innerHTML = totalOciosidade
+            
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar quantidade de alertas:", erro);
+            });
+    }
 
     function mudarDashboard() {
         let tolva = select_tolva.value
@@ -477,14 +507,6 @@
         },
 
         plugins: [textoCentro]
-    });
-
-    const toggleOperacao = document.getElementById('toggle_operacao');
-    const textoStatus = document.getElementById('texto_status');
-
-    toggleOperacao.addEventListener('change', function () {
-        textoStatus.textContent = toggleOperacao.checked ? 'Em operação' : 'Fora de operação';
-
     });
 
 </script>

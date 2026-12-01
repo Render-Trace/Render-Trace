@@ -1,0 +1,10 @@
+var express = require("express");
+var router = express.Router();
+
+var geralController = require("../controllers/geralController");
+
+router.get("/qtd-alertas/:idEmpresa", function (req, res) {
+    geralController.alertasAtualmente(req, res);
+});
+
+module.exports = router;
