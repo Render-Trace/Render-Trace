@@ -36,10 +36,28 @@ function buscarAlertaMaisLongo(req, res) {
     return responderConsulta(req, res, tolvaModel.buscarAlertaMaisLongo);
 }
 
+function buscarLeituras(req, res) {
+    var idEmpresa = Number(req.params.idEmpresa);
+    var idTolva = Number(req.params.idTolva);
+
+    if (idEmpresa <= 0 || idTolva <= 0) {
+        return res.status(400).json({ mensagem: "Empresa e tolva devem ter IDs inteiros positivos." });
+    }
+
+    return tolvaModel.buscarLeituras(idEmpresa, idTolva)
+    .then(function (resultado) {
+        res.status(200).json(resultado || null);
+    }).catch(function (erro) {
+        console.log("Erro ao buscar KPI da tolva:", erro);
+        res.status(500).json({ mensagem: "Erro ao buscar KPI da tolva." });
+    });
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
     buscarTempoAlerta,
     buscarQuantidadeAlertas,
-    buscarAlertaMaisLongo
+    buscarAlertaMaisLongo,
+    buscarLeituras
 };

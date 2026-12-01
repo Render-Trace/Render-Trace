@@ -64,10 +64,24 @@ function buscarAlertaMaisLongo(idEmpresa, idTolva) {
     return database.executar(instrucaoSql);
 }
 
+function buscarLeituras(idEmpresa, idTolva) {
+    var instrucaoSql = `
+    SELECT l.distancia, TIME(dt_leitura) hr_leitura
+    FROM leitura l
+    JOIN sensor s On s.id = l.fk_sensor
+    JOIN tolva t ON t.fk_empresa = s.fk_tolva_empresa AND t.id = s.fk_tolva
+    WHERE t.fk_empresa = ${idEmpresa} AND t.id = ${idTolva}
+    LIMIT 10;
+    `
+
+    return database.executar(instrucaoSql)
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
     buscarQuantidadeAlertas,
     buscarTempoAlerta,
-    buscarAlertaMaisLongo
+    buscarAlertaMaisLongo,
+    buscarLeituras
 };

@@ -137,15 +137,8 @@
 
 
     -- // KPI Alertas Disparados Hoje, KPI Alerta Mais Longo (DASHBOARD INDIVIDUAL) - Filtrar pelo id_tolva, id_empresa e inicio_alerta (Últimas 24 Horas) // --
-    -- CREATE OR REPLACE VIEW vw_alertas_por_tolva AS
-    -- SELECT id_tolva, id_empresa, COUNT(id_alerta) alertas_total,
-    -- SUM(CASE WHEN tipo_alerta = 'Sobrecarga' THEN 1 ELSE 0 END) alertas_sobrecarga,
-    -- SUM(CASE WHEN tipo_alerta = 'Ociosidade' THEN 1 ELSE 0 END) alertas_ociosidade FROM vw_alertas
-    -- GROUP BY id_tolva, id_empresa;
 
-    -- SELECT * FROM vw_alertas_por_tolva;
 
-    
     CREATE OR REPLACE VIEW vw_tempo_alerta_por_tolva AS
 SELECT
     t.id AS id_tolva,
