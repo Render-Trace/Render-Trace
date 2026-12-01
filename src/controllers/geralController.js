@@ -33,7 +33,36 @@ function alertasAtualmente(req, res) {
                 }
             );
     }
-}
+    
+    
+
+
+        // Passe os valores como parâmetro e vá para o arquivo geralModel.js
+        geralModel.tolvaMaisCritica(idEmpresa)
+            .then(
+                function (resultado) {
+
+                    if (resultado.length > 0) {
+                        res.status(200).json(resultado);
+                    } else {
+                        res.status(204).send("Sem tolvas em alerta");
+                    }
+
+                }
+            ).catch(
+                function (erro) {
+                    console.log(erro);
+                    console.log(
+                        "\nHouve um erro ao listar as tolvas! Erro: ",
+                        erro.sqlMessage
+                    );
+                    res.status(500).json(erro.sqlMessage);
+                }
+            );
+        }
+        
+    
+
 
 module.exports = {
     alertasAtualmente

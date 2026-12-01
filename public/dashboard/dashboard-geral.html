@@ -180,8 +180,9 @@
 
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Tolva mais crítica
                                 atualmente</span>
-                            <span class="kpi-info" style="color: #D02A2D;">Tolva 2</span>
-                            <span class="kpi-descricao" style="color: #000000;">Sobrecarga agora | 86% de
+                            <span class="kpi-info" style="color: #D02A2D;">Tolva <span id="pior_tolva">0</span></span>
+                            <span class="kpi-descricao" style="color: #000000;"><span id="tipo_alerta">Sobrecarga</span> agora |
+                             <span id="piorPercentual">86</span>% de
                                 ocupação</span>
                         </span>
 
@@ -298,6 +299,35 @@
                 console.log("Erro ao carregar quantidade de alertas:", erro);
             });
     }
+
+    function tolvaEmPiorEstado(idEmpresa) {
+        fetch(`/geral/pior-alertas/${idEmpresa}`)
+        .then(function (resposta) {
+            return resposta.json()
+        })
+            .then(function (dados) {
+                console.log('dados: ' + dados)
+                var resposta = dados
+                var tolva = dados[0]
+
+                var PiorAlerta = tolva.fk_tolva;
+                var TipoAlerta = tolva.estado;
+                var PorcentagemOcupacao = tolva.percentual;
+            
+                console.log('total tolvas: ' + totalTolvas)
+               
+                
+                pior_tolva.innerHTML = PiorAlerta;
+                alertas_sobrecarga.innerHTML = totalSobrecarga;
+                alertas_ociosidade.innerHTML = totalOciosidade;
+                total_tolvas.innerHTML = totalTolvas;
+            
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar quantidade de alertas:", erro);
+            });
+    }
+
 
     function mudarDashboard() {
         let tolva = select_tolva.value
