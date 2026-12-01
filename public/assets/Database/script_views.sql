@@ -154,12 +154,14 @@ SELECT
         IF(a.tipo_alerta = 'Ociosidade', a.duracao_minutos, 0)
     ), 0) AS tempo_ociosidade_total
 
-FROM tolva t
-LEFT JOIN vw_alertas a
+    FROM tolva t
+    LEFT JOIN vw_alertas a
     ON a.id_tolva = t.id
     AND a.id_empresa = t.fk_empresa
 
-GROUP BY t.id, t.fk_empresa;
+    GROUP BY t.id, t.fk_empresa;
+
+    CREATE ALGORITHM=UNDEFINED DEFINER=`aluno`@`%` SQL SECURITY DEFINER VIEW `rendertrace`.`vw_alertas_por_tolva` AS select `rendertrace`.`vw_alertas`.`id_tolva` AS `id_tolva`,`rendertrace`.`vw_alertas`.`id_empresa` AS `id_empresa`,count(`rendertrace`.`vw_alertas`.`id_alerta`) AS `alertas_total`,sum((case when (`rendertrace`.`vw_alertas`.`tipo_alerta` = 'Sobrecarga') then 1 else 0 end)) AS `alertas_sobrecarga`,sum((case when (`rendertrace`.`vw_alertas`.`tipo_alerta` = 'Ociosidade') then 1 else 0 end)) AS `alertas_ociosidade` from `rendertrace`.`vw_alertas` group by `rendertrace`.`vw_alertas`.`id_tolva`,`rendertrace`.`vw_alertas`.`id_empresa`;
 
 
     -- // GRÁFICO ROSQUINHA (DASH GERAL) - Filtrar o select pelo id_empresa e id_tolva // --
