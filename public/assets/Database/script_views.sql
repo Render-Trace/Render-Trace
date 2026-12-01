@@ -144,6 +144,8 @@
     -- GROUP BY id_tolva, id_empresa;
 
     -- SELECT * FROM vw_alertas_por_tolva;
+
+    
     CREATE OR REPLACE VIEW vw_tempo_alerta_por_tolva AS
 SELECT
     t.id AS id_tolva,
