@@ -112,8 +112,23 @@ function listar(req, res) {
     }
 }
 
+function excluir (req, res) {
+    var id_usuario = req.body.idServer;
+
+    usuarioModel.excluir(id_usuario)
+        .then(function (resultado) {
+            res.json(resultado);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            console.log("\nHouve um erro ao apagar o usuário! Erro: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 module.exports = {
     autenticar,
     cadastrar,
-    listar
+    listar,
+    excluir
 }

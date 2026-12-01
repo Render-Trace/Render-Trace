@@ -16,4 +16,8 @@ router.get("/listar/:idEmpresa", function (req, res) {
     usuarioController.listar(req, res);
 });
 
+router.post("/excluir", function (req, res) {
+    usuarioController.excluir(req, res);
+});
+
 module.exports = router;

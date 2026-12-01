@@ -80,8 +80,6 @@
                 <div class="conteudo-direita">
                     <div class="lista-usuarios" id="div_lista_usuarios">
                         <h1>Gerenciar Usuários</h1>
-
-
                     </div>
                 </div>
             </div>
@@ -115,7 +113,7 @@
                             cargo = 'Operador'
                         }
 
-                       div_lista_usuarios.innerHTML += `
+                        div_lista_usuarios.innerHTML += `
                         <div class="usuario-card" id='card_user_${usuarioAtual.id}'>
                             <div class="user-sobre">
                                 <h3>${usuarioAtual.nome}</h3>
@@ -136,10 +134,10 @@
                             cardDoUsuario.innerHTML += ` 
                             <div class="user-btn">
                                 <button onclick="editarUsuario(${usuarioAtual.id}, '${usuarioAtual.nome}', '${usuarioAtual.email}', ${usuarioAtual.user_admin}, '${usuarioAtual.senha}' )" id="btn_editar">Editar</button>
-                                <button onclick="excluir()" id="btn_excluir">Excluir</button>
+                                <button onclick="excluir(${usuarioAtual.id})" id="btn_excluir">Excluir</button>
                             </div>
                         `
-                        }    
+                        }
                     }
                 });
             } else {
@@ -148,6 +146,7 @@
         }).catch(function (resposta) {
             console.error(resposta);
         });
+
     }
 
     function editarUsuario(idUsuario, nomeUsuario, emailUsuario, cargoUsuario, senhaUsuario) {
@@ -157,6 +156,24 @@
         sessionStorage.EDITANDO_USUARIO_CARGO = cargoUsuario;
         sessionStorage.EDITANDO_USUARIO_SENHA = senhaUsuario;
 
-        window.location.href='dashboard-edicao-usuario.html';
+        window.location.href = 'dashboard-edicao-usuario.html';
+    }
+
+    function excluir(idUsuario) {
+        fetch("/usuarios/excluir", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idServer: idUsuario })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                console.log("Usuário excluído com sucesso!");
+                div_lista_usuarios.innerHTML = `<h1>Gerenciar Usuários</h1>`;
+                atualizarFeed();
+            } else {
+                console.log("Erro ao excluir usuário!");
+            }
+        }).catch(function (erro) {
+            console.log("Erro na requisição:", erro);
+        });
     }
 </script>

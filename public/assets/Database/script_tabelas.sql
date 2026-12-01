@@ -4,8 +4,10 @@ USE rendertrace;
 
 -- usuarios
 CREATE USER 'user_insert'@'%';
-
 GRANT INSERT ON rendertrace.leitura TO 'user_insert'@'%';
+
+CREATE USER 'user_render'@'%' IDENTIFIED BY 'Urubu100!';
+GRANT INSERT, SELECT, UPDATE, DELETE ON rendertrace.* TO 'user_render'@'%';
 
 FLUSH PRIVILEGES;
 
