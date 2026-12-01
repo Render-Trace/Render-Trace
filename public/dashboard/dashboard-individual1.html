@@ -291,6 +291,9 @@
 
 </html>
 <script>
+    // variaveis globais
+    let graficoLinhas
+
     function carregarKpisTolva() {
         var idEmpresa = sessionStorage.ID_EMPRESA;
         var idTolva = document.getElementById("select_tolva").value;
@@ -508,7 +511,11 @@
 
         const ctxLinha = document.getElementById('graficoOcupacao');
 
-        new Chart(ctxLinha, {
+        if (graficoLinhas) {
+            graficoLinhas.destroy()
+        }
+
+        graficoLinhas = new Chart(ctxLinha, {
             type: 'line',
 
             data: {
