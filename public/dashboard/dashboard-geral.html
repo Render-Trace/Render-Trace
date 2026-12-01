@@ -319,23 +319,16 @@
             });
     }
 
-
     function mudarDashboard() {
         let tolva = select_tolva.value
+        
 
         console.log(tolva)
 
-        if (tolva == 0) {
-            window.location = 'dashboard-geral.html'
-        } else if (tolva == 1) {
+        if (tolva != 0) {
+            sessionStorage.TOLVA_ATUAL = tolva
             window.location = 'dashboard-individual1.html'
-        } else if (tolva == 2) {
-            window.location = 'dashboard-individual2.html'
-        } else if (tolva == 3) {
-            window.location = 'dashboard-individual3.html'
-        } else if (tolva == 4) {
-            window.location = 'dashboard-individual4.html'
-        }
+        } 
     }
 
     const textoCentro = {

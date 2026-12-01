@@ -135,7 +135,7 @@
                     <div class="selecao-tolva">
                         <select id="select_tolva" aria-label="Selecionar tolva" onchange="mudarDashboard()">
                             <option value="visao_ampla">Visão ampla</option>
-                            <option value="1" selected>Tolva 1</option>
+                            <option value="1">Tolva 1</option>
                             <option value="2">Tolva 2</option>
                             <option value="3">Tolva 3</option>
                             <option value="4">Tolva 4</option>
@@ -294,11 +294,15 @@
     // variaveis globais
     let graficoLinhas
 
+    select_tolva.value = sessionStorage.TOLVA_ATUAL
+
     function carregarKpisTolva() {
         var idEmpresa = sessionStorage.ID_EMPRESA;
         var idTolva = document.getElementById("select_tolva").value;
 
-        if (idTolva == "visao_ampla") return;
+        if (idTolva == "visao_ampla") {
+            window.location = 'dashboard-geral.html'
+        }
 
         carregarUltimaLeitura(idEmpresa, idTolva);
         carregarEstadoAtual(idEmpresa, idTolva);

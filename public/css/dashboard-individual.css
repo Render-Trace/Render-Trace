@@ -370,7 +370,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     font-size: 34px
 }
 
-#h3_disparados,
+#h3_disparados {
+    font-size: 34px;
+}
+
 #h3_maislongo {
     color: #D02A2D;
     font-size: 34px;
