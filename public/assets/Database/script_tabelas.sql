@@ -88,14 +88,14 @@ insert into usuario(nome, email, senha, user_admin, fk_empresa) values
 ('José', 'jose@gmail.com', 'Jose2039@', 0, 3);
 
 insert into tolva values
-(1, 300, 5, 1), -- Médio porte
-(2, 400, 10, 1), -- Grande porte
-(3, 600, 14, 1), -- Grande porte
-(4, 150, 1, 1), -- Pequeno porte
-(1, 300, 5, 2), -- Médio porte
-(2, 400, 10, 2), -- Grande porte
-(1, 600, 14, 3), -- Grande porte
-(1, 150, 1, 4); -- Pequeno porte;
+(1, 600, 15, 1), 
+(2, 600, 15, 1),
+(3, 600, 15, 1), 
+(4, 600, 15, 1),
+(1, 300, 5, 2), 
+(2, 400, 10, 2), 
+(1, 600, 14, 3),
+(1, 150, 1, 4); 
 
 insert into sensor(codigo, status_sensor, dt_manutencao, dt_instalacao, fk_tolva, fk_tolva_empresa) values
 ('EW919VM', 1, '2026-09-22', '2026-09-22', 1, 1),
