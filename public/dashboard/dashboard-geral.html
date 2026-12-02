@@ -360,49 +360,46 @@
     const ctx = document.getElementById('myChart');
     const ctx2 = document.getElementById('grafico-doughnut');
 
-
+    const graficoOcupacao = 
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['Tolva 1', 'Tolva 2', 'Tolva 3', 'Tolva 4'],
-            datasets: [{
-
-
-                label: 'Normal',
-                data: [50, 0, 65, 0],
-                grouped: false,
-                borderWidth: 0,
-                borderRadius: 10,
-                backgroundColor: [
-                    '#7ED957',
-
-                ],
-            },
-            {
-                label: 'Sobrecarga',
-                data: [0, 86, 0, 0],
-                grouped: false,
-                borderWidth: 0,
-                borderRadius: 10,
-                backgroundColor: [
-
-                    '#D02A2D',
-
-                ],
-            },
-            {
-                label: 'Ocioso',
-                data: [0, 0, 0, 8],
-                grouped: false,
-                borderWidth: 0,
-                borderRadius: 10,
-                backgroundColor: [
-
-                    '#5D5D5D',
-                ],
-            },
-            ]
+    labels: [],
+    datasets: [
+        {
+            label: 'Normal',
+            data: [],
+            grouped: false,
+            borderWidth: 0,
+            borderRadius: 10,
+            backgroundColor: '#7ED957'
         },
+        {
+            label: 'Atenção',
+            data: [],
+            grouped: false,
+            borderWidth: 0,
+            borderRadius: 10,
+            backgroundColor: '#FFA500'
+        },
+        {
+            label: 'Sobrecarga',
+            data: [],
+            grouped: false,
+            borderWidth: 0,
+            borderRadius: 10,
+            backgroundColor: '#D02A2D'
+        },
+        {
+            label: 'Ocioso',
+            data: [],
+            grouped: false,
+            borderWidth: 0,
+            borderRadius: 10,
+            backgroundColor: '#5D5D5D'
+        }
+    ]
+},
         options: {
 
             responsive: true,
@@ -426,7 +423,71 @@
             }
         }
     });
+    function carregarOcupacaoAtual(idEmpresa) {
+    return fetch(`/geral/ocupacao-atual/${idEmpresa}`)
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro HTTP " + resposta.status);
+            }
 
+            return resposta.json();
+        })
+        .then(function (dados) {
+            var nomesTolvas = [];
+            var valoresNormal = [];
+            var valoresAtencao = [];
+            var valoresSobrecarga = [];
+            var valoresOcioso = [];
+
+            for (var i = 0; i < dados.length; i++) {
+                var tolva = dados[i];
+                var percentual = Number(tolva.perc_cheia);
+
+                nomesTolvas.push("Tolva " + tolva.id_tolva);
+
+                valoresNormal.push(
+                    percentual >= 10 && percentual < 70
+                        ? percentual
+                        : null
+                );
+
+                valoresAtencao.push(
+                    percentual >= 70 && percentual < 85
+                        ? percentual
+                        : null
+                );
+
+                valoresSobrecarga.push(
+                    percentual >= 85
+                        ? percentual
+                        : null
+                );
+
+                valoresOcioso.push(
+                    percentual < 10
+                        ? percentual
+                        : null
+                );
+            }
+
+            graficoOcupacao.data.labels = nomesTolvas;
+
+            graficoOcupacao.data.datasets[0].data = valoresNormal;
+            graficoOcupacao.data.datasets[1].data = valoresAtencao;
+            graficoOcupacao.data.datasets[2].data = valoresSobrecarga;
+            graficoOcupacao.data.datasets[3].data = valoresOcioso;
+
+            graficoOcupacao.update();
+        })
+        .catch(function (erro) {
+            console.error("Erro ao carregar gráfico de ocupação:", erro);
+        });
+}
+
+
+    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
+        carregarOcupacaoAtual(idEmpresa);
+    }
 
     const ctx3 = document.getElementById('grafico_alerta');
 

@@ -23,10 +23,23 @@ function tolvaMaisCritica(idEmpresa) {
 }
 
 
+function buscarOcupacaoAtual(idEmpresa) {
+    var instrucaoSql = `
+        SELECT
+            id_tolva,
+            perc_cheia,
+            ultima_leitura
+        FROM vw_infos_tolvas_individuais
+        WHERE fk_empresa = ${idEmpresa}
+        ORDER BY id_tolva;
+    `;
 
+    return database.executar(instrucaoSql);
+}
 
 
 module.exports = {
     tolvasEmAlerta,
-    tolvaMaisCritica
+    tolvaMaisCritica,
+    buscarOcupacaoAtual
 };

@@ -11,4 +11,8 @@ router.get("/pior-alertas/:idEmpresa", function (req, res) {
     geralController.tolvaMaisCritica(req, res);
 });
 
+router.get("/ocupacao-atual/:idEmpresa", function (req, res) {
+    geralController.ocupacaoAtual(req, res);
+});
+
 module.exports = router;

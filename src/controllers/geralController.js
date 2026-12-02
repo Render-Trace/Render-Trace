@@ -73,7 +73,30 @@ function tolvaMaisCritica(req, res) {
         });
 }
 
+function ocupacaoAtual(req, res) {
+    var idEmpresa = Number(req.params.idEmpresa);
+
+    if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+        return res.status(400).json({
+            mensagem: "Empresa inválida."
+        });
+    }
+
+    geralModel.buscarOcupacaoAtual(idEmpresa)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar ocupação das tolvas:", erro);
+
+            res.status(500).json({
+                mensagem: "Erro ao buscar ocupação das tolvas."
+            });
+        });
+}
+
 module.exports = {
     alertasAtualmente,
-    tolvaMaisCritica
+    tolvaMaisCritica,
+    ocupacaoAtual
 };
