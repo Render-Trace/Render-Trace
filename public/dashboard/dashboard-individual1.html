@@ -308,6 +308,7 @@
 </html>
 <script>
     // variaveis globais
+    let proximaAtualizacao
     let graficoLinhas
     let graficoDoughnut
 
@@ -487,7 +488,11 @@
         carregarGraficos()
         carregarKpisTolva()
 
-        setTimeout(() => {
+        if (proximaAtualizacao) {
+            clearTimeout(proximaAtualizacao)
+        }
+
+        proximaAtualizacao = setTimeout(() => {
             atualizarDados()
         }, 5000)
     }
