@@ -15,4 +15,8 @@ router.get("/ocupacao-atual/:idEmpresa", function (req, res) {
     geralController.ocupacaoAtual(req, res);
 });
 
+router.get("/grafico-semanal/:idEmpresa", function (req, res) {
+    geralController.GraficoSemanal(req, res);
+});
+
 module.exports = router;

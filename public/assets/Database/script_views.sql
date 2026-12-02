@@ -282,28 +282,6 @@ SELECT
 FROM vw_alerta_inicio
 GROUP BY fk_empresa, fk_tolva, dt;
 
--- 6) TABELA: ranking das tolvas (hoje), leitura a cada 3 segundos, alimenta a tabela "Ranking das tolvas sobre o tempo em alerta (hoje)".
-CREATE OR REPLACE VIEW vw_ranking_tolva_dia AS
-SELECT
-    t.fk_empresa AS fk_empresa,
-    t.id AS fk_tolva,
-    ROUND(COUNT(v.id_leitura) * 3 / 60) AS tempo_alerta_min
-FROM tolva t
-LEFT JOIN vw_leitura_estado v
-    ON v.fk_empresa = t.fk_empresa
-    AND v.fk_tolva = t.id
-    AND v.dt = CURDATE()
-    AND v.estado IN ('ociosidade', 'sobrecarga')
-GROUP BY t.fk_empresa, t.id;
-
--- GRÁFICO DA VISÃO GERAL
--- Busca a quantidade de alertas (ociosidade + sobrecarga) de TODAS as tolvas
--- da empresa, separada por dia e por turno (manhã, tarde e noite).
--- Alimenta o gráfico de barras "Quantidade de alertas por turno (semana)".
-SELECT dt, manha, tarde, noite
-FROM vw_grafico_geral
-WHERE fk_empresa = ${empresaId}
-AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
 
 -- GRÁFICO DA TOLVA INDIVIDUAL
 -- Igual ao anterior, mas só de UMA tolva específica.

@@ -58,9 +58,17 @@ function buscarOcupacaoAtual(idEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function GraficoSemanal(idEmpresa){
+    var instrucaoSql = `
+    SELECT * FROM vw_grafico_geral
+    WHERE fk_empresa = ${idEmpresa};`;
+    
+    return database.executar(instrucaoSql)
+}
 
 module.exports = {
     tolvasEmAlerta,
     tolvaMaisCritica,
-    buscarOcupacaoAtual
+    buscarOcupacaoAtual,
+    GraficoSemanal
 };

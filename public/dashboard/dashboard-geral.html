@@ -203,7 +203,7 @@
                         <div class="area-grafico">
                             <h3>Ocupação Atual das Tolvas</h3>
                             <div class="canvas-container">
-                                <canvas id="myChart"></canvas>
+                                <canvas id="ocupacao-atual"></canvas>
                             </div>
 
                         </div>
@@ -375,7 +375,7 @@
         }
     };
 
-    const ctx = document.getElementById('myChart');
+    const ctx = document.getElementById('ocupacao-atual');
     const ctx2 = document.getElementById('grafico-doughnut');
 
     const graficoOcupacao = 
@@ -512,7 +512,7 @@
     new Chart(ctx3, {
         type: 'bar',
         data: {
-            labels: ['18/10', '19/10', '20/10', '21/10', '22/10', '23/10', '24/10'],
+            labels: [],
             datasets: [
                 {
                     label: 'Manhã (00:00 às 11:59)',
@@ -575,6 +575,55 @@
             }
         }
     });
+    function MostrarGraficoSemanal(idEmpresa) {
+    return fetch(`/geral/grafico-semanal/${idEmpresa}`)
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro HTTP " + resposta.status);
+            }
+
+            return resposta.json();
+        })
+        .then(function (dados) {
+            var nomesTolvas = [];
+            var valoresManha = [];
+            var valoresTarde = [];
+            var valoresNoite = [];
+            
+
+            for (var i = 0; i < dados.length; i++) {
+                var tolva = dados[i];
+
+
+                nomesTolvas.push("Tolva " + tolva.id_tolva);
+
+                valoresManha.push(
+                    tolva.manha 
+                );
+
+                valoresTarde.push(
+                    tolva.Tarde
+                );
+
+                valoresNoite.push(
+                    tolva.noite
+                );
+
+            
+            }
+
+            graficoOcupacao.data.labels = nomesTolvas;
+
+            graficoOcupacao.data.datasets[0].data = valoresManha;
+            graficoOcupacao.data.datasets[1].data = valoresTarde;
+            graficoOcupacao.data.datasets[2].data = valoresNoite;
+
+            graficoOcupacao.update();
+        })
+        .catch(function (erro) {
+            console.error("Erro ao carregar gráfico de ocupação:", erro);
+        });
+}
 
     new Chart(ctx2, {
         type: 'doughnut',
