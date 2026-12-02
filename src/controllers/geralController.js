@@ -1,5 +1,4 @@
 var geralModel = require("../models/geralModel");
-var database = require("../database/config");
 
 function alertasAtualmente(req, res) {
     var idEmpresa = Number(req.params.idEmpresa);
@@ -32,35 +31,7 @@ function tolvaMaisCritica(req, res) {
         });
     }
 
-    // Busca a ocupação atual para a KPI, seguindo a ordem de criticidade da página.
-    var instrucaoSql = `
-        SELECT
-            id_tolva AS fk_tolva,
-            perc_cheia AS percentual,
-            CASE
-                WHEN perc_cheia >= 85 THEN 'Sobrecarga'
-                WHEN perc_cheia < 10 THEN 'Ociosidade'
-                WHEN perc_cheia >= 70 THEN 'Atenção'
-                ELSE 'Normal'
-            END AS estado
-        FROM vw_infos_tolvas_individuais
-        WHERE fk_empresa = ${idEmpresa}
-        ORDER BY
-            CASE
-                WHEN perc_cheia >= 85 THEN 1
-                WHEN perc_cheia < 10 THEN 2
-                WHEN perc_cheia >= 70 THEN 3
-                ELSE 4
-            END,
-            CASE
-                WHEN perc_cheia < 10 THEN perc_cheia
-                ELSE -perc_cheia
-            END,
-            id_tolva
-        LIMIT 1;
-    `;
-
-    database.executar(instrucaoSql)
+    geralModel.tolvaMaisCritica(idEmpresa)
         .then(function (resultado) {
             res.status(200).json(resultado);
         })

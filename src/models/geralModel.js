@@ -12,12 +12,33 @@ function tolvasEmAlerta(idEmpresa) {
 }
 
 function tolvaMaisCritica(idEmpresa) {
+    // Busca a ocupação atual para a KPI, seguindo a ordem de criticidade da página.
     var instrucaoSql = `
-        SELECT fk_tolva, tempo_alerta_min
-        FROM vw_ranking_tolva_dia
-        WHERE fk_empresa = ${empresaId}
-        ORDER BY tempo_alerta_min DESC
-        LIMIT 1`;
+        SELECT
+            id_tolva AS fk_tolva,
+            perc_cheia AS percentual,
+            CASE
+                WHEN perc_cheia >= 85 THEN 'Sobrecarga'
+                WHEN perc_cheia < 10 THEN 'Ociosidade'
+                WHEN perc_cheia >= 70 THEN 'Atenção'
+                ELSE 'Normal'
+            END AS estado
+        FROM vw_infos_tolvas_individuais
+        WHERE fk_empresa = ${idEmpresa}
+        ORDER BY
+            CASE
+                WHEN perc_cheia >= 85 THEN 1
+                WHEN perc_cheia < 10 THEN 2
+                WHEN perc_cheia >= 70 THEN 3
+                ELSE 4
+            END,
+            CASE
+                WHEN perc_cheia < 10 THEN perc_cheia
+                ELSE -perc_cheia
+            END,
+            id_tolva
+        LIMIT 1;
+    `;
 
     return database.executar(instrucaoSql);
 }
