@@ -313,6 +313,7 @@
 <script>
     // variaveis globais
     let graficoLinhas
+    let graficoDoughnut
 
     select_tolva.value = sessionStorage.TOLVA_ATUAL
 
@@ -475,6 +476,7 @@
         let tolva = select_tolva.value
         carregarGraficos()
         carregarKpisTolva()
+
     }
 
 
@@ -652,20 +654,21 @@
                 var perc_ocupado = Number(estadoAtualTolva.perc_cheia || 0);
                 var perc_nao_ocupado = 100 - perc_ocupado;
                 var capacidade_maxima = Number(estadoAtualTolva.capacidade_maxima || 0);
-                var capacidade_usada =  capacidade_maxima * perc_ocupado / 100
+                var capacidade_usada = capacidade_maxima * perc_ocupado / 100
                 var corOcupado;
 
-                if(perc_ocupado < 10){
+                if (perc_ocupado < 10) {
                     corOcupado = '#747474'
-                }else if(perc_ocupado < 70){
+                } else if (perc_ocupado < 70) {
                     corOcupado = '#7ED957'
-                }else if(perc_ocupado < 85){
+                } else if (perc_ocupado < 85) {
                     corOcupado = '#FFA246'
-                }else{
+                } else {
                     corOcupado = '#D02A2D'
                 }
 
                 const ctxDoughnut = document.getElementById('grafico-doughnut');
+
 
                 const textoCentro = {
                     id: 'textoCentro',
@@ -687,13 +690,17 @@
 
                         ctx.font = 'Bold 15px Poppins';
                         ctx.fillStyle = '#164636';
-                        ctx.fillText(capacidade_usada + ' m³/'+ capacidade_maxima + ' m³', centroX, centroY + 20);
+                        ctx.fillText(capacidade_usada + ' m³/' + capacidade_maxima + ' m³', centroX, centroY + 20);
 
                         ctx.restore();
                     }
                 };
 
-                new Chart(ctxDoughnut, {
+                if (graficoDoughnut) {
+                    graficoDoughnut.destroy()
+                }
+
+                graficoDoughnut = new Chart(ctxDoughnut, {
                     type: 'doughnut',
 
                     data: {
