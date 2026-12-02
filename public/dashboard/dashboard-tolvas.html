@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
-<body onload="validarSessao();">
+<body onload="/*validarSessao()*/;">
     <header>
         <div class="header-container">
             <a href="../index.html"><img src="../assets/images/logo-branca.svg" alt="Logo RenderTrace"></a>
@@ -122,65 +122,8 @@
                                 <h1>Tolvas cadastradas</h1>
                             </div>
 
-
-                            <div class="card-tolva">
-                                <div class="info-tolva">
-                                    <p><b>ID: 1</b></p>
-
-                                    <p><b>Altura:</b> 3m</p>
-                                    <p><b>Volume máx:</b> 5m3</p>
-                                    <p><b>Código sensor:</b> EW919VM</p>
-
-                                </div>
-                                <div class="acoes-tolva">
-                                    <button class="btn-editar"
-                                        onclick="window.location.href='dashboard-edicao-tolvas.html'">Editar</button>
-                                    <button class="btn-excluir">Excluir</button>
-                                </div>
-
-
-                            </div>
-                            <div class="card-tolva">
-                                <div class="info-tolva">
-                                    <p><b>ID: 2</b></p>
-
-                                    <p><b>Altura:</b> 4m</p>
-                                    <p><b>Volume máx:</b> 10m3</p>
-                                    <p><b>Código sensor:</b> 34RXGHJ</p>
-                                </div>
-                                <div class="acoes-tolva">
-                                    <button class="btn-editar"
-                                        onclick="window.location.href='dashboard-edicao-tolvas.html'">Editar</button>
-                                    <button class="btn-excluir">Excluir</button>
-                                </div>
-                            </div>
-                            <div class="card-tolva">
-                                <div class="info-tolva">
-                                    <p><b>ID: 3</b></p>
-
-                                    <p><b>Altura:</b> 6m</p>
-                                    <p><b>Volume máx:</b> 14m3</p>
-                                    <p><b>Código sensor:</b> VJCLBJ3</p>
-                                </div>
-                                <div class="acoes-tolva">
-                                    <button class="btn-editar"
-                                        onclick="window.location.href='dashboard-edicao-tolvas.html'">Editar</button>
-                                    <button class="btn-excluir">Excluir</button>
-                                </div>
-                            </div>
-                            <div class="card-tolva">
-                                <div class="info-tolva">
-                                    <p><b>ID: 4</b></p>
-
-                                    <p><b>Altura:</b> 1.50m</p>
-                                    <p><b>Volume máx:</b> 5m3</p>
-                                    <p><b>Código sensor:</b> FD56LC0</p>
-                                </div>
-                                <div class="acoes-tolva">
-                                    <button class="btn-editar"
-                                        onclick="window.location.href='dashboard-edicao-tolvas.html'">Editar</button>
-                                    <button class="btn-excluir">Excluir</button>
-                                </div>
+                            <div id="lista_cards_tolvas" class="lista-cards-tolvas">
+                                <p>Carregando tolvas...</p>
                             </div>
 
                         </div>
@@ -217,4 +160,76 @@
 
 </html>
 <script>
+    document.addEventListener("DOMContentLoaded", listarTolvas);
+
+    function listarTolvas() {
+        var idEmpresa = Number(sessionStorage.ID_EMPRESA);
+        var lista = document.getElementById("lista_cards_tolvas");
+
+        if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+            lista.textContent = "N\u00e3o foi poss\u00edvel identificar a empresa do usu\u00e1rio.";
+            return;
+        }
+
+        fetch(`/tolvas/listar/${idEmpresa}`)
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    throw new Error("N\u00e3o foi poss\u00edvel carregar as tolvas.");
+                }
+                return resposta.json();
+            })
+            .then(function (tolvas) {
+                lista.innerHTML = "";
+
+                if (tolvas.length === 0) {
+                    lista.textContent = "Nenhuma tolva cadastrada para esta empresa.";
+                    return;
+                }
+
+                tolvas.forEach(function (tolva) {
+                    var card = document.createElement("div");
+                    card.className = "card-tolva";
+
+                    var info = document.createElement("div");
+                    info.className = "info-tolva";
+                    var campos = [
+                        ["ID:", tolva.id_tolva],
+                        ["Dist\u00e2ncia m\u00e1xima:", `${tolva.distancia_maxima}m`],
+                        ["Volume m\u00e1x:", `${tolva.capacidade_maxima}m\u00b3`],
+                        ["C\u00f3digo sensor:", tolva.codigo_sensor || "N\u00e3o associado"]
+                    ];
+
+                    campos.forEach(function (campo) {
+                        var paragrafo = document.createElement("p");
+                        var rotulo = document.createElement("b");
+                        rotulo.textContent = `${campo[0]} `;
+                        paragrafo.appendChild(rotulo);
+                        paragrafo.appendChild(document.createTextNode(campo[1]));
+                        info.appendChild(paragrafo);
+                    });
+
+                    var acoes = document.createElement("div");
+                    acoes.className = "acoes-tolva";
+                    var editar = document.createElement("button");
+                    editar.className = "btn-editar";
+                    editar.textContent = "Editar";
+                    editar.addEventListener("click", function () {
+                        window.location.href = "dashboard-edicao-tolvas.html";
+                    });
+                    var excluir = document.createElement("button");
+                    excluir.className = "btn-excluir";
+                    excluir.textContent = "Excluir";
+
+                    acoes.appendChild(editar);
+                    acoes.appendChild(excluir);
+                    card.appendChild(info);
+                    card.appendChild(acoes);
+                    lista.appendChild(card);
+                });
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar tolvas:", erro);
+                lista.textContent = "Erro ao carregar as tolvas.";
+            });
+    }
 </script>

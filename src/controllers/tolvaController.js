@@ -53,11 +53,29 @@ function buscarLeituras(req, res) {
     });
 }
 
+function listarPorEmpresa(req, res) {
+    var idEmpresa = Number(req.params.idEmpresa);
+
+    if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+        return res.status(400).json({ mensagem: "Empresa inválida." });
+    }
+
+    tolvaModel.listarPorEmpresa(idEmpresa)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao listar tolvas:", erro);
+            res.status(500).json({ mensagem: "Erro ao listar tolvas." });
+        });
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
     buscarTempoAlerta,
     buscarQuantidadeAlertas,
     buscarAlertaMaisLongo,
-    buscarLeituras
+    buscarLeituras,
+    listarPorEmpresa
 };

@@ -80,11 +80,30 @@ function buscarLeituras(idEmpresa, idTolva) {
     return database.executar(instrucaoSql)
 }
 
+function listarPorEmpresa(idEmpresa) {
+    var instrucaoSql = `
+        SELECT
+            t.id AS id_tolva,
+            t.distancia_maxima,
+            t.capacidade_maxima,
+            s.codigo AS codigo_sensor
+        FROM tolva t
+        LEFT JOIN sensor s
+            ON s.fk_tolva = t.id
+            AND s.fk_tolva_empresa = t.fk_empresa
+        WHERE t.fk_empresa = ${idEmpresa}
+        ORDER BY t.id;
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
     buscarQuantidadeAlertas,
     buscarTempoAlerta,
     buscarAlertaMaisLongo,
-    buscarLeituras
+    buscarLeituras,
+    listarPorEmpresa
 };

@@ -90,6 +90,12 @@ input {
 
 }
 
+.lista-cards-tolvas {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .info-tolva p {
     color: #fff;
     margin: 6px 0;
