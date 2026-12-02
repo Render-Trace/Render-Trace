@@ -80,6 +80,49 @@
             <div class="lado-direito">
                 <div class="cadastro-tolva">
                     <div class="informacao-tolva">
+                        <details>
+                            <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
+
+                            <div class="campo">
+                                <label for="ipt_tolva">
+                                    Descreva os dados da Tolva (Imutável) :
+                                </label>
+                                <input type="text" id="ipt_tolva" value="Tolva 5" disabled>
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_sensor">Sensor:</label>
+                                <select id="ipt_sensor">
+                                    <option value="" disabled selected>
+                                        Selecione o Sensor associado
+                                    </option>
+                                    <option value="1" selected>Sensor - EW919VM</option>
+                                    <option value="2">Sensor - 34RXGHJ</option>
+                                    <option value="2">Sensor - VJCLBJ3</option>
+                                    <option value="2">Sensor - FD56LC0</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_altura">
+                                    Altura da tolva (m):
+                                </label>
+                                <input id="ipt_altura">
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_capacidade">
+                                    Capacidade máxima de Volume da tolva (m3):
+                                </label>
+                                <input id="ipt_capacidade">
+                            </div>
+
+
+                            <div class="btn-gustavo">
+                                <button>Confirmar Cadastro</button>
+                            </div>
+                        </details>
+
                         <div class="lista-tolvas">
                             <div class="titulo">
                                 <h1>Tolvas cadastradas</h1>
@@ -88,9 +131,7 @@
                             <div id="lista_cards_tolvas" class="lista-cards-tolvas">
                                 <p>Carregando tolvas...</p>
                             </div>
-
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -107,7 +148,9 @@
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de instalação</span>
             </a>
-            <a class="acoes-flutuantes__link" href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link"
+                href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9"
+                target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                 <span>Solicitar atendimento</span>
             </a>
@@ -125,14 +168,16 @@
             ladoDireito.innerHTML = `<div class="cadastro-tolva">
                     <div class="informacao-tolva">
                         <details>
-                                <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
+                            <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
 
-
+                            <div class="campo">
                                 <label for="ipt_tolva">
                                     Descreva os dados da Tolva (Imutável) :
                                 </label>
                                 <input type="text" id="ipt_tolva" value="Tolva 5" disabled>
+                            </div>
 
+                            <div class="campo">
                                 <label for="ipt_sensor">Sensor:</label>
                                 <select id="ipt_sensor">
                                     <option value="" disabled selected>
@@ -143,20 +188,28 @@
                                     <option value="2">Sensor - VJCLBJ3</option>
                                     <option value="2">Sensor - FD56LC0</option>
                                 </select>
+                            </div>
+
+                            <div class="campo">
                                 <label for="ipt_altura">
                                     Altura da tolva (m):
                                 </label>
                                 <input id="ipt_altura">
+                            </div>
 
+                            <div class="campo">
                                 <label for="ipt_capacidade">
                                     Capacidade máxima de Volume da tolva (m3):
                                 </label>
                                 <input id="ipt_capacidade">
+                            </div>
 
-                                <div class="btn-gustavo">
-                                    <button>Confirmar Cadastro</button>
-                                </div>
-                            </details>
+
+                            <div class="btn-gustavo">
+                                <button>Confirmar Cadastro</button>
+                            </div>
+                        </details>
+
                         <div class="lista-tolvas">
                             <div class="titulo">
                                 <h1>Tolvas cadastradas</h1>
@@ -165,9 +218,7 @@
                             <div id="lista_cards_tolvas" class="lista-cards-tolvas">
                                 <p>Carregando tolvas...</p>
                             </div>
-
                         </div>
-
                     </div>
                 </div>`
         }
