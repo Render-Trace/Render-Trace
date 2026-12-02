@@ -499,7 +499,7 @@
                 return resultado.json()
             })
             .then(function (dados) {
-                let leituras = dados
+                let leituras = dados.reverse()
                 console.log(leituras)
                 criarGraficoLinhas(leituras)
 

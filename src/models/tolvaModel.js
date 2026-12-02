@@ -75,6 +75,7 @@ function buscarLeituras(idEmpresa, idTolva) {
     JOIN sensor s On s.id = l.fk_sensor
     JOIN tolva t ON t.fk_empresa = s.fk_tolva_empresa AND t.id = s.fk_tolva
     WHERE t.fk_empresa = ${idEmpresa} AND t.id = ${idTolva}
+    ORDER BY dt_leitura DESC
     LIMIT 10;
     `
 
