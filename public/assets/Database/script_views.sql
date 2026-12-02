@@ -161,8 +161,28 @@ SELECT
 
     GROUP BY t.id, t.fk_empresa;
 
-    CREATE ALGORITHM=UNDEFINED DEFINER=`aluno`@`%` SQL SECURITY DEFINER VIEW `rendertrace`.`vw_alertas_por_tolva` AS select `rendertrace`.`vw_alertas`.`id_tolva` AS `id_tolva`,`rendertrace`.`vw_alertas`.`id_empresa` AS `id_empresa`,count(`rendertrace`.`vw_alertas`.`id_alerta`) AS `alertas_total`,sum((case when (`rendertrace`.`vw_alertas`.`tipo_alerta` = 'Sobrecarga') then 1 else 0 end)) AS `alertas_sobrecarga`,sum((case when (`rendertrace`.`vw_alertas`.`tipo_alerta` = 'Ociosidade') then 1 else 0 end)) AS `alertas_ociosidade` from `rendertrace`.`vw_alertas` group by `rendertrace`.`vw_alertas`.`id_tolva`,`rendertrace`.`vw_alertas`.`id_empresa`;
-
+    CREATE OR REPLACE VIEW rendertrace.vw_alertas_por_tolva AS
+    SELECT
+        id_tolva,
+        id_empresa,
+        COUNT(id_alerta) AS alertas_total,
+        SUM(
+            CASE
+                WHEN tipo_alerta = 'Sobrecarga' THEN 1
+                ELSE 0
+            END
+        ) AS alertas_sobrecarga,
+        SUM(
+            CASE
+                WHEN tipo_alerta = 'Ociosidade' THEN 1
+                ELSE 0
+            END
+        ) AS alertas_ociosidade
+    FROM rendertrace.vw_alertas
+    WHERE rendertrace.vw_alertas.inicio_alerta >= NOW() - INTERVAL 1 DAY
+    GROUP BY
+        id_tolva,
+        id_empresa;
 
     -- // GRÁFICO ROSQUINHA (DASH GERAL) - Filtrar o select pelo id_empresa e id_tolva // --
     CREATE VIEW vw_tempo_alerta_geral AS

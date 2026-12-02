@@ -62,6 +62,7 @@ function buscarAlertaMaisLongo(idEmpresa, idTolva) {
         FROM vw_alertas
         WHERE id_empresa = ${idEmpresa}
         AND id_tolva = ${idTolva}
+        AND inicio_alerta >= NOW() - INTERVAL 1 DAY
         ORDER BY duracao_minutos DESC, inicio_alerta DESC
         LIMIT 1;
     `;
@@ -76,7 +77,7 @@ function buscarLeituras(idEmpresa, idTolva) {
     JOIN tolva t ON t.fk_empresa = s.fk_tolva_empresa AND t.id = s.fk_tolva
     WHERE t.fk_empresa = ${idEmpresa} AND t.id = ${idTolva}
     ORDER BY dt_leitura DESC
-    LIMIT 10;
+    LIMIT 20;
     `
 
     return database.executar(instrucaoSql)
