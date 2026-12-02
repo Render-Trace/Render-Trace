@@ -381,12 +381,19 @@
                 }
 
                 var perc = Number(dados.perc_cheia);
-                var estado = "Normal";
-                var cor = "#7ED957";
-                if (perc > 85) {
+                var estado;
+                var cor;
+
+                if (perc >= 85) {
                     estado = "Sobrecarga";
                     cor = "#D02A2D";
-                } else if (perc < 10) {
+                } else if (perc >= 70) {
+                    estado = "Atenção";
+                    cor = "#FFA246";
+                } else if (perc >= 10) {
+                    estado = "Normal";
+                    cor = "#7ED957";
+                } else {
                     estado = "Ociosidade";
                     cor = "#747474";
                 }
@@ -459,7 +466,7 @@
             .then(function (dados) {
                 if (dados) {
                     var inicio = new Date(dados.inicio_alerta).toLocaleString("pt-BR");
-                    
+
                     document.getElementById("h3_maislongo").textContent =
                         `${Number(dados.duracao_minutos)}min`;
 
