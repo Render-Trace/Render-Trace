@@ -98,7 +98,9 @@
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de instalação</span>
             </a>
-            <a class="acoes-flutuantes__link" href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link"
+                href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9"
+                target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                 <span>Solicitar atendimento</span>
             </a>
@@ -150,21 +152,21 @@
                         `
                         } else if (sessionStorage.CARGO_USUARIO == 1) {
 
-                        if (usuarioAtual.user_admin != 1) {
-                            cardDoUsuario.innerHTML += ` 
+                            if (usuarioAtual.user_admin != 1) {
+                                cardDoUsuario.innerHTML += ` 
                             <div class="user-btn">
                                 <button onclick="editarUsuario(${usuarioAtual.id}, '${usuarioAtual.nome}', '${usuarioAtual.email}', ${usuarioAtual.user_admin}, '${usuarioAtual.senha}' )" id="btn_editar">Editar</button>
                                 <button onclick="excluir(${usuarioAtual.id})" id="btn_excluir">Excluir</button>
                             </div>
                         `
-                        } else {
-                            cardDoUsuario.innerHTML += ` 
+                            } else {
+                                cardDoUsuario.innerHTML += ` 
                             <div class="user-btn">
                                 <button onclick="editarUsuario(${usuarioAtual.id}, '${usuarioAtual.nome}', '${usuarioAtual.email}', ${usuarioAtual.user_admin}, '${usuarioAtual.senha}' )" id="btn_editar">Editar</button>
                                
                             </div>
                         `
-                        }
+                            }
                         }
                     }
                 });
@@ -188,20 +190,22 @@
     }
 
     function excluir(idUsuario) {
-        fetch("/usuarios/excluir", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idServer: idUsuario })
-        }).then(function (resposta) {
-            if (resposta.ok) {
-                console.log("Usuário excluído com sucesso!");
-                div_lista_usuarios.innerHTML = `<h1>Gerenciar Usuários</h1>`;
-                atualizarFeed();
-            } else {
-                console.log("Erro ao excluir usuário!");
-            }
-        }).catch(function (erro) {
-            console.log("Erro na requisição:", erro);
-        });
+        if (confirm('Você deseja mesmo excluir o usuário?')) {
+            fetch("/usuarios/excluir", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idServer: idUsuario })
+            }).then(function (resposta) {
+                if (resposta.ok) {
+                    console.log("Usuário excluído com sucesso!");
+                    div_lista_usuarios.innerHTML = `<h1>Gerenciar Usuários</h1>`;
+                    atualizarFeed();
+                } else {
+                    console.log("Erro ao excluir usuário!");
+                }
+            }).catch(function (erro) {
+                console.log("Erro na requisição:", erro);
+            });
+        }
     }
 </script>
