@@ -125,6 +125,18 @@ function buscarGraficoSemanal(idEmpresa, idTolva) {
     return database.executar(instrucaoSql)
 }
 
+function buscarAlertasTabela(idEmpresa, idTolva) {
+    var instrucaoSql = `
+        SELECT dt, alertas_ociosidade, alertas_sobrecarga, alertas_totais
+        FROM vw_tabela_tolva
+        WHERE fk_empresa = ${idEmpresa}
+        AND fk_tolva = ${idTolva}
+        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY);
+        `;
+
+    return database.executar(instrucaoSql)
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
@@ -134,5 +146,6 @@ module.exports = {
     buscarLeituras,
     listarPorEmpresa,
     buscarHistoricoAlertas,
-    buscarGraficoSemanal
+    buscarGraficoSemanal,
+    buscarAlertasTabela
 };
