@@ -114,6 +114,17 @@ function buscarHistoricoAlertas(idEmpresa, idTolva) {
     return database.executar(instrucaoSql)
 }
 
+function buscarGraficoSemanal(idEmpresa, idTolva) {
+    var instrucaoSql = `
+        SELECT dt, manha, tarde, noite
+        FROM vw_grafico_tolva
+        WHERE fk_empresa = ${idEmpresa}
+        AND fk_tolva = ${idTolva}
+        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY);`;
+
+    return database.executar(instrucaoSql)
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
@@ -122,5 +133,6 @@ module.exports = {
     buscarAlertaMaisLongo,
     buscarLeituras,
     listarPorEmpresa,
-    buscarHistoricoAlertas
+    buscarHistoricoAlertas,
+    buscarGraficoSemanal
 };

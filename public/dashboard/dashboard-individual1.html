@@ -291,6 +291,7 @@
     let proximaAtualizacao
     let graficoLinhas
     let graficoDoughnut
+    let graficoSemanal
 
     for (let i = 1; i <= sessionStorage.TOLVAS_EMPRESA; i++) {
         select_tolva.innerHTML += `<option value="${i}">Tolva ${i}</option>`
@@ -322,7 +323,8 @@
         console.log('MUDOU')
 
         carregarLeituras(idEmpresa, idTolva);
-        criarGraficoDoughnut(idEmpresa, idTolva)
+        criarGraficoDoughnut(idEmpresa, idTolva);
+        criarGraficoSemanal(idEmpresa, idTolva);
     }
 
     function carregarTabelas() {
@@ -750,76 +752,150 @@
             });
     }
 
-    // grafico alerta de baixo
+    function criarGraficoSemanal(idEmpresa, idTolva) {
 
-    const ctx = document.getElementById('grafico_alerta');
+        return fetch(`/tolvas/buscar-grafico-semanal/${idEmpresa}/${idTolva}`)
+            .then(lerRespostaKpi)
+            .then(function (dados) {
+                var historico = dados
 
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['18/10', '19/10', '20/10', '21/10', '22/10', '23/10', '24/10'],
-            datasets: [
-                {
-                    label: 'Manhã (00:00 às 11:59)',
-                    data: [1, 0, 0, 0, 0, 1, 0],
-                    backgroundColor: '#A9F0FF',
-                    borderWidth: 0
-                },
-                {
-                    label: 'Tarde (12:00 às 17:59)',
-                    data: [0, 0, 1, 0, 1, 1, 0],
-                    backgroundColor: '#00CBF5',
-                    borderWidth: 0
-                },
-                {
-                    label: 'Noite (18:00 às 23:59)',
-                    data: [0, 2, 0, 0, 0, 0, 0],
-                    backgroundColor: '#134A56',
-                    borderWidth: 1
+                let datas = [
+                    historico[0].dt,
+                    historico[1].dt,
+                    historico[2].dt,
+                    historico[3].dt,
+                    historico[4].dt,
+                    historico[5].dt,
+                    historico[6].dt,
+                ]
 
-
-
+                for (let i = 0; i < datas.length; i++) {
+                    datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit"
+                    });
                 }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
 
-            plugins: {
-                legend: {
+                let manhas = [
+                    historico[0].manha,
+                    historico[1].manha,
+                    historico[2].manha,
+                    historico[3].manha,
+                    historico[4].manha,
+                    historico[5].manha,
+                    historico[6].manha,
+                ]
+
+                let tardes = [
+                    historico[0].tarde,
+                    historico[1].tarde,
+                    historico[2].tarde,
+                    historico[3].tarde,
+                    historico[4].tarde,
+                    historico[5].tarde,
+                    historico[6].tarde,
+                ]
+
+                let noites = [
+                    historico[0].noite,
+                    historico[1].noite,
+                    historico[2].noite,
+                    historico[3].noite,
+                    historico[4].noite,
+                    historico[5].noite,
+                    historico[6].noite,
+                ]
+
+                let maiorAlerta = 0 
+
+                for (let i = 0; i < tardes.length; i++){
+                    if(manhas[i] > maiorAlerta){
+                        maiorAlerta = manhas[i]
+                    }
+                    if(tardes[i] > maiorAlerta){
+                        maiorAlerta = tardes[i]
+                    }
+                    if(noites[i] > maiorAlerta){
+                        maiorAlerta = noites[i]
+                    }
+                }
+
+                maiorAlerta = Math.round(maiorAlerta)
+
+                const ctx = document.getElementById('grafico_alerta');
+
+                if (graficoSemanal) {
+                    graficoSemanal.destroy()
+                }
+
+                graficoSemanal = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [datas[0], datas[1], datas[2], datas[3], datas[4], datas[5], datas[6]],
+                        datasets: [
+                            {
+                                label: 'Manhã (00:00 às 11:59)',
+                                data: [manhas[0], manhas[1], manhas[2], manhas[3], manhas[4], manhas[5], manhas[6]],
+                                backgroundColor: '#A9F0FF',
+                                borderWidth: 0
+                            },
+                            {
+                                label: 'Tarde (12:00 às 17:59)',
+                                data: [tardes[0], tardes[1], tardes[2], tardes[3], tardes[4], tardes[5], tardes[6]],
+                                backgroundColor: '#00CBF5',
+                                borderWidth: 0
+                            },
+                            {
+                                label: 'Noite (18:00 às 23:59)',
+                                data: [noites[0], noites[1], noites[2], noites[3], noites[4], noites[5], noites[6]],
+                                backgroundColor: '#134A56',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
 
 
-                    labels: {
-                        boxWidth: 40,
-                        boxHeight: 15,
-                        font: {
-                            size: 10.45
+                                labels: {
+                                    boxWidth: 40,
+                                    boxHeight: 15,
+                                    font: {
+                                        size: 10.45
 
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+                            x: {
+
+                                grid: {
+                                    display: false
+                                }
+                            },
+
+                            y: {
+                                min: 0,
+                                max: maiorAlerta + 2,
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
                         }
                     }
-                }
-            },
+                });
 
-            scales: {
-                x: {
+            })
 
-                    grid: {
-                        display: false
-                    }
-                },
+    }
 
-                y: {
-                    min: 0,
-                    max: 8,
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1
-                    }
-                }
-            }
-        }
-    });
 
     function carregarHistoricoAlertas(idEmpresa, idTolva) {
         return fetch(`/tolvas/buscar-historico/${idEmpresa}/${idTolva}`)
@@ -832,11 +908,12 @@
 
                 for (let i = 0; i < historico.length; i++) {
                     const inicio =
-                    new Date(historico[i].inicio_alerta).toLocaleString("pt-BR", {
+                        new Date(historico[i].inicio_alerta).toLocaleString("pt-BR", {
                             day: "2-digit",
                             month: "2-digit",
                             hour: "2-digit",
-                            minute: "2-digit"}).replace(",", " -");
+                            minute: "2-digit"
+                        }).replace(",", " -");
 
                     const fim = new Date(historico[i].fim_alerta)
                         .toLocaleString("pt-BR", {
