@@ -174,6 +174,8 @@ header {
 .lado-direito {
     display: flex;
     background-color: var(--cor-terciária);
+    min-height: 100vh;
+    box-sizing: border-box;
     width: 80%;
     margin-left: 20%;
     justify-content: center;

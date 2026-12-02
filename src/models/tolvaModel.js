@@ -16,7 +16,8 @@ function buscarUltimaLeitura(idEmpresa, idTolva) {
 
 function buscarEstadoAtual(idEmpresa, idTolva) {
     var instrucaoSql = `
-        SELECT perc_cheia
+        SELECT perc_cheia,
+        (SELECT capacidade_maxima FROM tolva WHERE fk_empresa = ${idEmpresa} AND id = ${idTolva}) as capacidade_maxima
         FROM vw_infos_tolvas_individuais
         WHERE fk_empresa = ${idEmpresa}
         AND id_tolva = ${idTolva}

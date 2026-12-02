@@ -100,11 +100,12 @@
                         </select> <br>
 
                         <div class="btn-info">
-                            <button id="btn_confirmar"
-                                onclick="window.location.href='dashboard-usuarios.html'">Confirmar Edição</button>
+                            <button id="btn_confirmar" onclick="editarInfoUsuario()">Confirmar Edição</button>
                             <button id="btn_cancelar"
                                 onclick="window.location.href='dashboard-usuarios.html'">Cancelar</button>
                         </div>
+
+                        <div id="div_mensagem2"></div>
 
                     </div>
                 </div>
@@ -123,7 +124,9 @@
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de instalação</span>
             </a>
-            <a class="acoes-flutuantes__link" href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link"
+                href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9"
+                target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                 <span>Solicitar atendimento</span>
             </a>
@@ -151,5 +154,48 @@
             input_senha.disabled = false
         }
 
+    }
+
+    function editarInfoUsuario() {
+
+        var idUsuario = sessionStorage.EDITANDO_USUARIO_ID;
+        var emailUsuario = input_email.value;
+        var senhaUsuario = input_senha.value;
+        var cargoUsuario = select_cargo.value;
+
+        if (cargoUsuario == 'Administrador') {
+            cargoUsuario = 1
+        } else {
+            cargoUsuario = 0
+        }
+
+        if (idUsuario == sessionStorage.ID_USUARIO) {
+            sessionStorage.EMAIL_USUARIO = emailUsuario;
+        }
+
+        fetch("/usuarios/editarInfoUsuario", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                idServer: idUsuario,
+                emailServer: emailUsuario,
+                senhaServer: senhaUsuario,
+                admServer: cargoUsuario
+            })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                console.log("Informações do usuário editadas com sucesso!");
+                div_mensagem2.innerHTML = `<span style="color: #164636;">Usuário editado com sucesso!</span>`
+
+                setTimeout(function () {
+                    window.location.href = 'dashboard-usuarios.html'
+                }, 1500)
+
+            } else {
+                console.log("Erro ao editar usuário!");
+            }
+        }).catch(function (erro) {
+            console.log("Erro na requisição:", erro);
+        });
     }
 </script>

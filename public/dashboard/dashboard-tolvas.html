@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
-<body onload="/*validarSessao()*/;">
+<body onload="validarSessao(); aparecerCadastro(); listarTolvas();">
     <header>
         <div class="header-container">
             <a href="../index.html"><img src="../assets/images/logo-branca.svg" alt="Logo RenderTrace"></a>
@@ -80,16 +80,17 @@
             <div class="lado-direito">
                 <div class="cadastro-tolva">
                     <div class="informacao-tolva">
+                        <details>
+                            <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
 
-                         <details>
-                                <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
-
-
+                            <div class="campo">
                                 <label for="ipt_tolva">
                                     Descreva os dados da Tolva (Imutável) :
                                 </label>
                                 <input type="text" id="ipt_tolva" value="Tolva 5" disabled>
+                            </div>
 
+                            <div class="campo">
                                 <label for="ipt_sensor">Sensor:</label>
                                 <select id="ipt_sensor">
                                     <option value="" disabled selected>
@@ -100,22 +101,27 @@
                                     <option value="2">Sensor - VJCLBJ3</option>
                                     <option value="2">Sensor - FD56LC0</option>
                                 </select>
+                            </div>
+
+                            <div class="campo">
                                 <label for="ipt_altura">
                                     Altura da tolva (m):
                                 </label>
                                 <input id="ipt_altura">
+                            </div>
 
+                            <div class="campo">
                                 <label for="ipt_capacidade">
                                     Capacidade máxima de Volume da tolva (m3):
                                 </label>
                                 <input id="ipt_capacidade">
-
-                                <div class="btn-gustavo">
-                                    <button>Confirmar Cadastro</button>
-                                </div>
-                            </details>
+                            </div>
 
 
+                            <div class="btn-gustavo">
+                                <button>Confirmar Cadastro</button>
+                            </div>
+                        </details>
 
                         <div class="lista-tolvas">
                             <div class="titulo">
@@ -125,17 +131,9 @@
                             <div id="lista_cards_tolvas" class="lista-cards-tolvas">
                                 <p>Carregando tolvas...</p>
                             </div>
-
                         </div>
-
                     </div>
-
-
-
                 </div>
-
-
-
             </div>
         </section>
     </main>
@@ -150,7 +148,9 @@
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de instalação</span>
             </a>
-            <a class="acoes-flutuantes__link" href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link"
+                href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9"
+                target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                 <span>Solicitar atendimento</span>
             </a>
@@ -160,21 +160,83 @@
 
 </html>
 <script>
-    document.addEventListener("DOMContentLoaded", listarTolvas);
+    function aparecerCadastro() {
+        let ladoDireito = document.querySelector('.lado-direito')
+
+        if (sessionStorage.CARGO_USUARIO == 1) {
+            console.log('teste')
+            ladoDireito.innerHTML = `<div class="cadastro-tolva">
+                    <div class="informacao-tolva">
+                        <details>
+                            <summary class="tolvas_cadastradas">Cadastrar Nova Tolva</summary>
+
+                            <div class="campo">
+                                <label for="ipt_tolva">
+                                    Descreva os dados da Tolva (Imutável) :
+                                </label>
+                                <input type="text" id="ipt_tolva" value="Tolva 5" disabled>
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_sensor">Sensor:</label>
+                                <select id="ipt_sensor">
+                                    <option value="" disabled selected>
+                                        Selecione o Sensor associado
+                                    </option>
+                                    <option value="1" selected>Sensor - EW919VM</option>
+                                    <option value="2">Sensor - 34RXGHJ</option>
+                                    <option value="2">Sensor - VJCLBJ3</option>
+                                    <option value="2">Sensor - FD56LC0</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_altura">
+                                    Altura da tolva (m):
+                                </label>
+                                <input id="ipt_altura">
+                            </div>
+
+                            <div class="campo">
+                                <label for="ipt_capacidade">
+                                    Capacidade máxima de Volume da tolva (m3):
+                                </label>
+                                <input id="ipt_capacidade">
+                            </div>
+
+
+                            <div class="btn-gustavo">
+                                <button>Confirmar Cadastro</button>
+                            </div>
+                        </details>
+
+                        <div class="lista-tolvas">
+                            <div class="titulo">
+                                <h1>Tolvas cadastradas</h1>
+                            </div>
+
+                            <div id="lista_cards_tolvas" class="lista-cards-tolvas">
+                                <p>Carregando tolvas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`
+        }
+    }
 
     function listarTolvas() {
         var idEmpresa = Number(sessionStorage.ID_EMPRESA);
         var lista = document.getElementById("lista_cards_tolvas");
 
         if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
-            lista.textContent = "N\u00e3o foi poss\u00edvel identificar a empresa do usu\u00e1rio.";
+            lista.textContent = "Não foi possível identificar a empresa do usuário.";
             return;
         }
 
         fetch(`/tolvas/listar/${idEmpresa}`)
             .then(function (resposta) {
                 if (!resposta.ok) {
-                    throw new Error("N\u00e3o foi poss\u00edvel carregar as tolvas.");
+                    throw new Error("Não foi possível carregar as tolvas.");
                 }
                 return resposta.json();
             })
@@ -194,9 +256,9 @@
                     info.className = "info-tolva";
                     var campos = [
                         ["ID:", tolva.id_tolva],
-                        ["Dist\u00e2ncia m\u00e1xima:", `${tolva.distancia_maxima}m`],
-                        ["Volume m\u00e1x:", `${tolva.capacidade_maxima}m\u00b3`],
-                        ["C\u00f3digo sensor:", tolva.codigo_sensor || "N\u00e3o associado"]
+                        ["Distância máxima:", `${tolva.distancia_maxima}m`],
+                        ["Volume máx:", `${tolva.capacidade_maxima}m₃`],
+                        ["Código sensor:", tolva.codigo_sensor || "Não associado"]
                     ];
 
                     campos.forEach(function (campo) {
@@ -219,9 +281,10 @@
                     var excluir = document.createElement("button");
                     excluir.className = "btn-excluir";
                     excluir.textContent = "Excluir";
-
-                    acoes.appendChild(editar);
-                    acoes.appendChild(excluir);
+                    if (sessionStorage.CARGO_USUARIO == 1) {
+                        acoes.appendChild(editar);
+                        acoes.appendChild(excluir);
+                    }
                     card.appendChild(info);
                     card.appendChild(acoes);
                     lista.appendChild(card);

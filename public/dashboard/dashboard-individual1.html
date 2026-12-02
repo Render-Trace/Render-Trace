@@ -299,7 +299,9 @@
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de instalação</span>
             </a>
-            <a class="acoes-flutuantes__link" href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link"
+                href="https://rendertracer.atlassian.net/jira/software/projects/RTST/form/1?atlOrigin=eyJpIjoiOTM1NDJkNDdiZDY1NGI3Zjg2OTQ4Zjg0ZGYwMGM4NDIiLCJwIjoiaiJ9"
+                target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                 <span>Solicitar atendimento</span>
             </a>
@@ -311,6 +313,7 @@
 <script>
     // variaveis globais
     let graficoLinhas
+    let graficoDoughnut
 
     select_tolva.value = sessionStorage.TOLVA_ATUAL
 
@@ -329,7 +332,7 @@
         carregarAlertaMaisLongo(idEmpresa, idTolva);
     }
 
-    function carregarGraficos () {
+    function carregarGraficos() {
         var idEmpresa = sessionStorage.ID_EMPRESA;
         var idTolva = document.getElementById("select_tolva").value;
 
@@ -338,6 +341,7 @@
         console.log('MUDOU')
 
         carregarLeituras(idEmpresa, idTolva);
+        criarGraficoDoughnut(idEmpresa, idTolva)
     }
 
     function lerRespostaKpi(resposta) {
@@ -408,9 +412,9 @@
                     h3Atual.textContent = `${total}`;
                     h3Atual.style.color = "#7ED957";
                     document.getElementById("h5_atual").textContent =
-                    `Sem alerta no momento`;
+                        `Sem alerta no momento`;
                 } else {
-                     h3Atual.textContent = `${total}min`;
+                    h3Atual.textContent = `${total}min`;
                     if (total < 10) {
                         h3Atual.style.color = "#7ED957"
                     } else if (total < 20) {
@@ -419,10 +423,10 @@
                         h3Atual.style.color = "#D02A2D"
                     }
                     document.getElementById("h5_atual").textContent =
-                    `Alerta iniciado às ${inicioAlerta}`;
+                        `Alerta iniciado às ${inicioAlerta}`;
                 }
 
-                
+
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar tempo em alerta:", erro);
@@ -454,8 +458,18 @@
             .then(function (dados) {
                 if (dados) {
                     var inicio = new Date(dados.inicio_alerta).toLocaleString("pt-BR");
+                    
                     document.getElementById("h3_maislongo").textContent =
                         `${Number(dados.duracao_minutos)}min`;
+
+                    if (dados.duracao_minutos < 10) {
+                        document.getElementById("h3_maislongo").style.color = "#7ED957"
+                    } else if (dados.duracao_minutos < 20) {
+                        document.getElementById("h3_maislongo").style.color = "#FFA246"
+                    } else {
+                        document.getElementById("h3_maislongo").style.color = "#D02A2D"
+                    }
+
                     document.getElementById("h5_maislongo").textContent =
                         `${dados.tipo_alerta} em ${inicio}`;
                 } else {
@@ -472,9 +486,10 @@
         let tolva = select_tolva.value
         carregarGraficos()
         carregarKpisTolva()
+
     }
 
-    
+
     function carregarLeituras(idEmpresa, idTolva) {
         return fetch(`/tolvas/buscar-leituras/${idEmpresa}/${idTolva}`)
             .then(function (resultado) {
@@ -639,64 +654,94 @@
     }
 
 
+    function criarGraficoDoughnut(idEmpresa, idTolva) {
 
+        return fetch(`/tolvas/estado-atual/${idEmpresa}/${idTolva}`)
+            .then(lerRespostaKpi)
+            .then(function (dados) {
+                var estadoAtualTolva = dados || {};
 
-    const textoCentro = {
-        id: 'textoCentro',
+                var perc_ocupado = Number(estadoAtualTolva.perc_cheia || 0);
+                var perc_nao_ocupado = 100 - perc_ocupado;
+                var capacidade_maxima = Number(estadoAtualTolva.capacidade_maxima || 0);
+                var capacidade_usada = capacidade_maxima * perc_ocupado / 100
+                var corOcupado;
 
-        afterDraw(chart) {
-            const { ctx, chartArea } = chart;
-
-            const centroX = (chartArea.left + chartArea.right) / 2;
-            const centroY = chartArea.bottom - 35;
-
-            ctx.save();
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            ctx.font = 'bold 38px Poppins';
-            ctx.fillStyle = '#7ED957';
-            ctx.fillText('50%', centroX, centroY - 15);
-
-            ctx.font = 'Bold 15px Poppins';
-            ctx.fillStyle = '#164636';
-            ctx.fillText('2.5 m³/ 5 m³', centroX, centroY + 20);
-
-            ctx.restore();
-        }
-    };
-
-    const ctxDoughnut = document.getElementById('grafico-doughnut');
-
-    new Chart(ctxDoughnut, {
-        type: 'doughnut',
-
-        data: {
-            labels: ['Ocupado', 'Disponível'],
-            datasets: [{
-                data: [50, 50],
-                backgroundColor: ['#7ED957', '#D9D9D9'],
-                borderWidth: 0
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '75%',
-            rotation: -90,
-            circumference: 180,
-            plugins: {
-                legend: {
-                    display: false
+                if (perc_ocupado < 10) {
+                    corOcupado = '#747474'
+                } else if (perc_ocupado < 70) {
+                    corOcupado = '#7ED957'
+                } else if (perc_ocupado < 85) {
+                    corOcupado = '#FFA246'
+                } else {
+                    corOcupado = '#D02A2D'
                 }
-            }
-        },
 
-        plugins: [textoCentro]
-    });
+                const ctxDoughnut = document.getElementById('grafico-doughnut');
 
+
+                const textoCentro = {
+                    id: 'textoCentro',
+
+                    afterDraw(chart) {
+                        const { ctx, chartArea } = chart;
+
+                        const centroX = (chartArea.left + chartArea.right) / 2;
+                        const centroY = chartArea.bottom - 35;
+
+                        ctx.save();
+
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        ctx.font = 'bold 38px Poppins';
+                        ctx.fillStyle = corOcupado;
+                        ctx.fillText(perc_ocupado + '%', centroX, centroY - 15);
+
+                        ctx.font = 'Bold 15px Poppins';
+                        ctx.fillStyle = '#164636';
+                        ctx.fillText(capacidade_usada + ' m³/' + capacidade_maxima + ' m³', centroX, centroY + 20);
+
+                        ctx.restore();
+                    }
+                };
+
+                if (graficoDoughnut) {
+                    graficoDoughnut.destroy()
+                }
+
+                graficoDoughnut = new Chart(ctxDoughnut, {
+                    type: 'doughnut',
+
+                    data: {
+                        labels: ['Ocupado', 'Disponível'],
+                        datasets: [{
+                            data: [perc_ocupado, perc_nao_ocupado],
+                            backgroundColor: [corOcupado, '#D9D9D9'],
+                            borderWidth: 0
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        rotation: -90,
+                        circumference: 180,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    },
+
+                    plugins: [textoCentro]
+                });
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar quantidade de alertas:", erro);
+            });
+    }
 
     // grafico alerta de baixo
 

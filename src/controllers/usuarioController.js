@@ -126,9 +126,27 @@ function excluir (req, res) {
         });
 }
 
+function editarInfoUsuario(req, res) {
+    var id_usuario = req.body.idServer;
+    var email = req.body.emailServer;
+    var senha = req.body.senhaServer;
+    var adm = req.body.admServer;
+
+    usuarioModel.editarInfoUsuario(id_usuario, email, senha, adm)
+        .then(function(resultado) {
+            res.json(resultado);
+        }) 
+        .catch(function (erro) {
+            console.log(erro);
+            console.log("\nHouve um erro ao editar o usuário! Erro: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 module.exports = {
     autenticar,
     cadastrar,
     listar,
-    excluir
+    excluir,
+    editarInfoUsuario
 }
