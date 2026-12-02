@@ -458,8 +458,18 @@
             .then(function (dados) {
                 if (dados) {
                     var inicio = new Date(dados.inicio_alerta).toLocaleString("pt-BR");
+                    
                     document.getElementById("h3_maislongo").textContent =
                         `${Number(dados.duracao_minutos)}min`;
+
+                    if (dados.duracao_minutos < 10) {
+                        document.getElementById("h3_maislongo").style.color = "#7ED957"
+                    } else if (dados.duracao_minutos < 20) {
+                        document.getElementById("h3_maislongo").style.color = "#FFA246"
+                    } else {
+                        document.getElementById("h3_maislongo").style.color = "#D02A2D"
+                    }
+
                     document.getElementById("h5_maislongo").textContent =
                         `${dados.tipo_alerta} em ${inicio}`;
                 } else {
