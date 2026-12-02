@@ -101,6 +101,19 @@ function listarPorEmpresa(idEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function buscarHistoricoAlertas(idEmpresa, idTolva) {
+    var instrucaoSql = `
+        SELECT tipo_alerta, inicio_alerta, fim_alerta, duracao_minutos
+        FROM vw_alertas
+        WHERE inicio_alerta >= NOW() - INTERVAL 1 DAY
+        AND id_empresa = ${idEmpresa}
+        AND id_tolva = ${idTolva}
+        ORDER BY inicio_alerta;
+        `
+
+    return database.executar(instrucaoSql)
+}
+
 module.exports = {
     buscarUltimaLeitura,
     buscarEstadoAtual,
@@ -108,5 +121,6 @@ module.exports = {
     buscarTempoAlerta,
     buscarAlertaMaisLongo,
     buscarLeituras,
-    listarPorEmpresa
+    listarPorEmpresa,
+    buscarHistoricoAlertas
 };

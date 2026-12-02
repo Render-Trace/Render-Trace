@@ -208,31 +208,11 @@
                             <h3>Histórico de Alertas (últimas 24 horas)</h3>
                         </div>
 
-                        <div class="card-relatorio">
+                        <div class="card-relatorio" id="card-relatorio-1">
                             <div class="linha-titulo">
                                 <span>Tipo de Alerta</span><span>Início</span><span>Fim</span><span>Duração</span>
                             </div>
-                            <div class="linha-relatorio">
-                                <span>Sobrecarga</span><strong>16:30</strong><strong>17:50</strong><strong>80min</strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span>Ociosidade</span><strong>11:50</strong><strong>12:50</strong><strong>60min</strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span> </span><strong> </strong><strong> </strong><strong> </strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span> </span><strong> </strong><strong> </strong><strong> </strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span> </span><strong> </strong><strong> </strong><strong> </strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span> </span><strong> </strong><strong> </strong><strong> </strong>
-                            </div>
-                            <div class="linha-relatorio">
-                                <span> </span><strong> </strong><strong> </strong><strong> </strong>
-                            </div>
+                            <div id="historico-linhas"></div>
                         </div>
 
 
@@ -249,7 +229,7 @@
 
                     <canvas id="grafico_alerta"></canvas>
                 </div>
-                <div class="card-relatorio">
+                <div class="card-relatorio" id="card-relatorio-2">
 
                     <div class="linha-titulo">
                         <span>Data Analisada</span> <span>Alertas de Ociosidade</span>
@@ -343,6 +323,17 @@
 
         carregarLeituras(idEmpresa, idTolva);
         criarGraficoDoughnut(idEmpresa, idTolva)
+    }
+
+    function carregarTabelas() {
+        var idEmpresa = sessionStorage.ID_EMPRESA;
+        var idTolva = document.getElementById("select_tolva").value;
+
+        if (idTolva == "visao_ampla") {
+            window.location = 'dashboard-geral.html'
+        }
+
+        carregarHistoricoAlertas(idEmpresa, idTolva)
     }
 
     function lerRespostaKpi(resposta) {
@@ -494,6 +485,7 @@
         let tolva = select_tolva.value
         carregarGraficos()
         carregarKpisTolva()
+        carregarTabelas()
 
         if (proximaAtualizacao) {
             clearTimeout(proximaAtualizacao)
@@ -828,4 +820,44 @@
             }
         }
     });
+
+    function carregarHistoricoAlertas(idEmpresa, idTolva) {
+        return fetch(`/tolvas/buscar-historico/${idEmpresa}/${idTolva}`)
+            .then(lerRespostaKpi)
+            .then(function (dados) {
+                var historico = dados
+                const cardRelatorio = document.getElementById("historico-linhas");
+
+                cardRelatorio.innerHTML = "";
+
+                for (let i = 0; i < historico.length; i++) {
+                    const inicio =
+                    new Date(historico[i].inicio_alerta).toLocaleString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit"}).replace(",", " -");
+
+                    const fim = new Date(historico[i].fim_alerta)
+                        .toLocaleString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit"
+                        })
+                        .replace(",", " -");
+
+                    cardRelatorio.innerHTML +=
+                        `<div class="linha-relatorio">
+                        <span>${historico[i].tipo_alerta}</span><strong>${inicio}</strong>
+                        <strong>${fim}</strong><strong>${historico[i].duracao_minutos + ' min'}</strong>
+                        </div>`;
+                }
+
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar última leitura:", erro);
+            });
+    }
+
 </script>

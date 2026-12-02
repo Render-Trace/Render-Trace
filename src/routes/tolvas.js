@@ -10,5 +10,7 @@ router.get("/alerta-atual/:idEmpresa/:idTolva", tolvaController.buscarTempoAlert
 router.get("/quantidade-alertas/:idEmpresa/:idTolva", tolvaController.buscarQuantidadeAlertas);
 router.get("/alerta-mais-longo/:idEmpresa/:idTolva", tolvaController.buscarAlertaMaisLongo);
 router.get("/buscar-leituras/:idEmpresa/:idTolva", tolvaController.buscarLeituras);
+router.get("/buscar-historico/:idEmpresa/:idTolva", tolvaController.buscarHistoricoAlertas);
+
 
 module.exports = router;
