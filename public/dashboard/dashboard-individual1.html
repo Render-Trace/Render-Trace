@@ -400,7 +400,7 @@
                 h3Estado.textContent = estado;
                 h3Estado.style.color = cor;
 
-                h5Estado.textContent = `Ocupação atual ${perc}%`
+                h5Estado.textContent = `Ocupação atual ${(perc).toFixed(1)}%`
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar estado atual:", erro);
@@ -711,11 +711,11 @@
 
                         ctx.font = 'bold 38px Poppins';
                         ctx.fillStyle = corOcupado;
-                        ctx.fillText(perc_ocupado + '%', centroX, centroY - 15);
+                        ctx.fillText((perc_ocupado).toFixed(1) + '%', centroX, centroY - 15);
 
                         ctx.font = 'Bold 15px Poppins';
                         ctx.fillStyle = '#164636';
-                        ctx.fillText(capacidade_usada + ' m³/' + capacidade_maxima + ' m³', centroX, centroY + 20);
+                        ctx.fillText((capacidade_usada).toFixed(1) + ' m³/' + capacidade_maxima + ' m³', centroX, centroY + 20);
 
                         ctx.restore();
                     }
