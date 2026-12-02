@@ -126,16 +126,14 @@
 
                     div_mensagem2.innerHTML = `<span style="color: #164636;">Usuário logado com sucesso!<br>Redirecionando para a tela de dashboards...</span>`
 
-                    setTimeout(function () {
-                        window.location = "/dashboard/dashboard-geral.html";
-                    }, 1000); // apenas para exibir o loading
+                    listarTolvas()
 
                 });
 
             } else {
 
                 console.log("Houve um erro ao tentar realizar o login!");
-div_mensagem2.innerHTML = `<span style="color: #FF0000;">Email ou senha inválidos</span>`
+                div_mensagem2.innerHTML = `<span style="color: #FF0000;">Email ou senha inválidos</span>`
                 resposta.text().then(texto => {
                     console.error(texto);
                 });
@@ -146,5 +144,32 @@ div_mensagem2.innerHTML = `<span style="color: #FF0000;">Email ou senha inválid
         })
 
         return false;
+    }
+
+    function listarTolvas() {
+        var idEmpresa = Number(sessionStorage.ID_EMPRESA);
+
+        if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+            lista.textContent = "Não foi possível identificar a empresa do usuário.";
+            return;
+        }
+
+        fetch(`/tolvas/listar/${idEmpresa}`)
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível carregar as tolvas.");
+                }
+                return resposta.json();
+            })
+            .then(function (tolvas) {
+                sessionStorage.TOLVAS_EMPRESA = tolvas.length
+                setTimeout(function () {
+                        window.location = "/dashboard/dashboard-geral.html";
+                    }, 1000); // apenas para exibir o loading
+                })
+            .catch(function (erro) {
+                console.log("Erro ao carregar tolvas:", erro);
+                lista.textContent = "Erro ao carregar as tolvas.";
+            });
     }
 </script>

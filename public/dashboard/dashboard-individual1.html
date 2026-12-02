@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
-<body onload="validarSessao(); carregarKpisTolva(); carregarGraficos();">
+<body onload="validarSessao(); atualizarDados()">
 
     <header>
         <div class="header-container">
@@ -135,12 +135,8 @@
                 <div class="dashboard-cabecalho-principal">
 
                     <div class="selecao-tolva">
-                        <select id="select_tolva" aria-label="Selecionar tolva" onchange="mudarDashboard()">
+                        <select id="select_tolva" aria-label="Selecionar tolva" onchange="atualizarDados()">
                             <option value="visao_ampla">Visão ampla</option>
-                            <option value="1">Tolva 1</option>
-                            <option value="2">Tolva 2</option>
-                            <option value="3">Tolva 3</option>
-                            <option value="4">Tolva 4</option>
                         </select>
                     </div>
 
@@ -315,6 +311,10 @@
     let graficoLinhas
     let graficoDoughnut
 
+    for (let i = 1; i <= sessionStorage.TOLVAS_EMPRESA; i++) {
+        select_tolva.innerHTML += `<option value="${i}">Tolva ${i}</option>`
+    }
+
     select_tolva.value = sessionStorage.TOLVA_ATUAL
 
     function carregarKpisTolva() {
@@ -482,11 +482,14 @@
             });
     }
 
-    function mudarDashboard() {
+    function atualizarDados() {
         let tolva = select_tolva.value
         carregarGraficos()
         carregarKpisTolva()
 
+        setTimeout(() => {
+            atualizarDados()
+        }, 5000)
     }
 
 
