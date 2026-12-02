@@ -20,4 +20,8 @@ router.post("/excluir", function (req, res) {
     usuarioController.excluir(req, res);
 });
 
+router.post("/editarInfoUsuario", function(req, res) {
+    usuarioController.editarInfoUsuario(req, res);
+});
+
 module.exports = router;

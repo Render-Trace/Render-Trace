@@ -149,12 +149,22 @@
                             </div>
                         `
                         } else if (sessionStorage.CARGO_USUARIO == 1) {
+
+                        if (usuarioAtual.user_admin != 1) {
                             cardDoUsuario.innerHTML += ` 
                             <div class="user-btn">
                                 <button onclick="editarUsuario(${usuarioAtual.id}, '${usuarioAtual.nome}', '${usuarioAtual.email}', ${usuarioAtual.user_admin}, '${usuarioAtual.senha}' )" id="btn_editar">Editar</button>
                                 <button onclick="excluir(${usuarioAtual.id})" id="btn_excluir">Excluir</button>
                             </div>
                         `
+                        } else {
+                            cardDoUsuario.innerHTML += ` 
+                            <div class="user-btn">
+                                <button onclick="editarUsuario(${usuarioAtual.id}, '${usuarioAtual.nome}', '${usuarioAtual.email}', ${usuarioAtual.user_admin}, '${usuarioAtual.senha}' )" id="btn_editar">Editar</button>
+                               
+                            </div>
+                        `
+                        }
                         }
                     }
                 });

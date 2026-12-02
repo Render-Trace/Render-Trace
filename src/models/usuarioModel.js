@@ -1,3 +1,4 @@
+const { editarUsuario } = require("../controllers/usuarioController");
 var database = require("../database/config")
 
 function autenticar(email, senha) {
@@ -41,9 +42,19 @@ function excluir(id) {
     return database.executar(instrucaoSql);
 }
 
+function editarInfoUsuario(id, email, senha, user_admin) {
+    var instrucaoSql = `
+        UPDATE usuario SET email = '${email}', senha = '${senha}', user_admin = ${user_admin} 
+        WHERE id = ${id};
+    `;
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
     autenticar,
     cadastrar,
     listar,
-    excluir
+    excluir,
+    editarInfoUsuario
 };
