@@ -61,7 +61,8 @@ function buscarOcupacaoAtual(idEmpresa) {
 function GraficoSemanal(idEmpresa){
     var instrucaoSql = `
     SELECT * FROM vw_grafico_geral
-    WHERE fk_empresa = ${idEmpresa};`;
+    WHERE fk_empresa = ${idEmpresa}
+    limit 7;`;
     
     return database.executar(instrucaoSql)
 }
