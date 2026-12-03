@@ -141,17 +141,9 @@
                                 <label for="ipt_codigo_sensor">Código do novo sensor:</label>
                                 <input type="text" id="ipt_codigo_sensor">
 
-                                <label for="ipt_status_sensor">Status do sensor:</label>
-                                <select id="ipt_status_sensor">
-                                    <option value="1" selected>Ativo</option>
-                                    <option value="0">Inativo</option>
-                                </select>
-
                                 <label for="ipt_dt_instalacao">Data de instalação:</label>
                                 <input type="date" id="ipt_dt_instalacao">
 
-                                <label for="ipt_dt_manutencao">Data de manutenção:</label>
-                                <input type="date" id="ipt_dt_manutencao">
                             </div>
 
                             <div class="campo">
@@ -287,9 +279,7 @@
                 distanciaMaxima: ipt_altura.value,
                 capacidadeMaxima: ipt_capacidade.value,
                 codigoSensor: ipt_codigo_sensor.value,
-                statusSensor: ipt_status_sensor.value,
                 dtInstalacao: ipt_dt_instalacao.value,
-                dtManutencao: ipt_dt_manutencao.value
             })
         }).then(function (resposta) {
             if (resposta.ok) {
@@ -298,8 +288,6 @@
                 ipt_altura.value = "";
                 ipt_capacidade.value = "";
                 ipt_dt_instalacao.value = "";
-                ipt_dt_manutencao.value = "";
-                ipt_status_sensor.value = "1";
                 sessionStorage.TOLVAS_EMPRESA ++
                 listarTolvas();
             } else {
