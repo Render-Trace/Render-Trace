@@ -3,7 +3,9 @@ var router = express.Router();
 
 var tolvaController = require("../controllers/tolvaController");
 
-router.get("/listar/:idEmpresa", tolvaController.listarPorEmpresa);
+router.get("/listar/:idEmpresa", function (req, res) {
+    tolvaController.listarPorEmpresa(req, res);
+});
 router.get("/ultima-leitura/:idEmpresa/:idTolva", tolvaController.buscarUltimaLeitura);
 router.get("/estado-atual/:idEmpresa/:idTolva", tolvaController.buscarEstadoAtual);
 router.get("/alerta-atual/:idEmpresa/:idTolva", tolvaController.buscarTempoAlerta);

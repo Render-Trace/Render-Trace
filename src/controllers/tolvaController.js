@@ -56,7 +56,7 @@ function buscarLeituras(req, res) {
 function listarPorEmpresa(req, res) {
     var idEmpresa = Number(req.params.idEmpresa);
 
-    if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+    if (idEmpresa <= 0) {
         return res.status(400).json({ mensagem: "Empresa inválida." });
     }
 
