@@ -223,33 +223,14 @@
                         <canvas id="grafico_alerta"></canvas>
                     </div>
 
-                    <div class="card-relatorio">
+                    <div class="card-relatorio" id="card-relatorio-2">
 
                         <div class="linha-titulo">
                             <span>Data Analisada</span> <span>Alertas de Ociosidade</span>
                             <span>Alertas de Sobrecarga</span> <span>Alertas totais</span>
                         </div>
                         <div class="linha-relatorio">
-                            <span>18/10</span> <span>2</span> <span>4</span> <span>6</span>
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>19/10</span> <span>6</span> <span>6</span> <span>12</span>
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>20/10</span> <span>5</span><span>3</span> <span>8</span>
-
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>21/10</span> <span>4</span><span>4</span> <span>8</span>
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>22/10</span> <span>3</span> <span>1</span> <span>4</span>
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>23/10</span> <span>2</span> <span>4</span> <span>6</span>
-                        </div>
-                        <div class="linha-relatorio">
-                            <span>24/10</span> <span>0</span> <span>0</span> <span>0</span>
+                            <span>Carregando alertas...</span>
                         </div>
 
                     </div>
@@ -650,20 +631,18 @@ console.log(dados)
             });
     }
 
- function carregarTabelaAlertas(idEmpresa) {
-        return fetch(`/tolvas/grafico-semanal/${idEmpresa}`)
+   function carregarTabelaAlertas(idEmpresa) {
+        return fetch(`/geral/tabela-semanal/${idEmpresa}`)
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    throw new Error("Erro HTTP " + resposta.status);
+                }
+                return resposta.json();
+            })
             .then(function (dados) {
                 let alertas_tabela = dados
 
-                let datas = [
-                    alertas_tabela[0].dt,
-                    alertas_tabela[1].dt,
-                    alertas_tabela[2].dt,
-                    alertas_tabela[3].dt,
-                    alertas_tabela[4].dt,
-                    alertas_tabela[5].dt,
-                    alertas_tabela[6].dt,
-                ]
+                let datas = alertas_tabela.map(alerta => alerta.dt)
 
                 for (let i = 0; i < datas.length; i++) {
                     datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
@@ -672,35 +651,11 @@ console.log(dados)
                     });
                 }
 
-                let ociosidades = [
-                    alertas_tabela[0].alertas_ociosidade,
-                    alertas_tabela[1].alertas_ociosidade,
-                    alertas_tabela[2].alertas_ociosidade,
-                    alertas_tabela[3].alertas_ociosidade,
-                    alertas_tabela[4].alertas_ociosidade,
-                    alertas_tabela[5].alertas_ociosidade,
-                    alertas_tabela[6].alertas_ociosidade,
-                ]
+                let ociosidades = alertas_tabela.map(alerta => alerta.alertas_ociosidade)
 
-                let sobrecargas = [
-                    alertas_tabela[0].alertas_sobrecarga,
-                    alertas_tabela[1].alertas_sobrecarga,
-                    alertas_tabela[2].alertas_sobrecarga,
-                    alertas_tabela[3].alertas_sobrecarga,
-                    alertas_tabela[4].alertas_sobrecarga,
-                    alertas_tabela[5].alertas_sobrecarga,
-                    alertas_tabela[6].alertas_sobrecarga,
-                ]
+                let sobrecargas = alertas_tabela.map(alerta => alerta.alertas_sobrecarga)
 
-                let alertas_total = [
-                    alertas_tabela[0].alertas_totais,
-                    alertas_tabela[1].alertas_totais,
-                    alertas_tabela[2].alertas_totais,
-                    alertas_tabela[3].alertas_totais,
-                    alertas_tabela[4].alertas_totais,
-                    alertas_tabela[5].alertas_totais,
-                    alertas_tabela[6].alertas_totais,
-                ]
+                let alertas_total = alertas_tabela.map(alerta => alerta.alertas_totais)
 
                 const tabelaAlertas = document.getElementById("card-relatorio-2");
 
@@ -723,14 +678,14 @@ console.log(dados)
 
             })
             .catch(function (erro) {
-                console.log("Erro ao carregar última leitura:", erro);
+                console.log("Erro ao carregar tabela de alertas:", erro);
             });
     }
-
 
    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
     carregarOcupacaoAtual(idEmpresa);
     MostrarGraficoSemanal(idEmpresa);
+    carregarTabelaAlertas(idEmpresa);
     
     
      }
