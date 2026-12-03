@@ -300,6 +300,7 @@
                 ipt_dt_instalacao.value = "";
                 ipt_dt_manutencao.value = "";
                 ipt_status_sensor.value = "1";
+                sessionStorage.TOLVAS_EMPRESA ++
                 listarTolvas();
             } else {
                 mostrarNotificacaoCadastroTolva("Erro ao cadastrar tolva e sensor.", "erro");
@@ -318,6 +319,7 @@
         }).then(function (resposta) {
             if (resposta.ok) {
                 mostrarNotificacaoCadastroTolva("Tolva, sensor e leituras excluídos.", "sucesso");
+                sessionStorage.TOLVAS_EMPRESA --
                 listarTolvas();
             } else {
                 mostrarNotificacaoCadastroTolva("Erro ao excluir tolva.", "erro");

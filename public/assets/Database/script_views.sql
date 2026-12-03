@@ -3,8 +3,8 @@
 
     -- // KPI de Estado de Operação Atual, Gráfico de Ocupação Atual, Última atualização (DASHBOARD INDIVIDUAL) - Filtrar o select pelo id_empresa e id_tolva // --
     -- // Gráfico de Ocupação Atual das Tolvas, KPI da Tolva Mais Crítica Atualmente (DASHBOARD GERAL) - Filtrar o select pelo id_empresa // --
-    CREATE VIEW vw_infos_tolvas_individuais AS
-    SELECT 
+    CREATE OR REPLACE VIEW vw_infos_tolvas_individuais AS
+SELECT 
         t.id AS id_tolva,
         t.fk_empresa,
         s.codigo AS codigo_sensor,
@@ -16,15 +16,16 @@
     JOIN sensor s 
         ON s.fk_tolva = t.id 
     AND s.fk_tolva_empresa = t.fk_empresa
-    JOIN (
+    LEFT JOIN (
         SELECT fk_sensor, MAX(id) AS ultimo_id
         FROM leitura
         GROUP BY fk_sensor
     ) ult 
         ON ult.fk_sensor = s.id
-    JOIN leitura l 
+    LEFT JOIN leitura l 
         ON l.id = ult.ultimo_id
     ORDER BY t.fk_empresa, t.id;
+
 
     SELECT * FROM vw_infos_tolvas_individuais;
 

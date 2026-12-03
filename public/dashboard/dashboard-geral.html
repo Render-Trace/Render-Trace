@@ -143,10 +143,6 @@
                             <div class="opcoes-tolvas">
                                 <select id="select_tolva" onchange="mudarDashboard()">
                                     <option value="0">Visão ampla</option>
-                                    <option value="1">Tolva 1</option>
-                                    <option value="2">Tolva 2</option>
-                                    <option value="3">Tolva 3</option>
-                                    <option value="4">Tolva 4</option>
                                 </select>
 
                                 <p class="ultima-atualizacao" id="p_ultima_atualizacao"><strong>Última
@@ -271,6 +267,10 @@
 </html>
 
 <script>
+    for (let i = 1; i <= sessionStorage.TOLVAS_EMPRESA; i++) {
+        select_tolva.innerHTML += `<option value="${i}">Tolva ${i}</option>`
+    }
+
     var idEmpresa = sessionStorage.ID_EMPRESA;
 
     if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
