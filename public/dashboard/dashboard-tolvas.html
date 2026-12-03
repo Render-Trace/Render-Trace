@@ -256,6 +256,11 @@
                     var excluir = document.createElement("button");
                     excluir.className = "btn-excluir";
                     excluir.textContent = "Excluir";
+                    excluir.addEventListener("click", function () {
+                        if (confirm("Excluir esta tolva, o sensor associado e todas as leituras?")) {
+                            excluirTolva(tolva.id_tolva);
+                        }
+                    });
                     if (sessionStorage.CARGO_USUARIO == 1) {
                         acoes.appendChild(editar);
                         acoes.appendChild(excluir);
@@ -302,6 +307,24 @@
         }).catch(function (erro) {
             console.log("Erro ao cadastrar tolva:", erro);
             mostrarNotificacaoCadastroTolva("Erro ao cadastrar tolva e sensor.", "erro");
+        });
+    }
+
+    function excluirTolva(idTolva) {
+        var idEmpresa = sessionStorage.ID_EMPRESA;
+
+        fetch(`/tolvas/excluir/${idEmpresa}/${idTolva}`, {
+            method: "DELETE"
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                mostrarNotificacaoCadastroTolva("Tolva, sensor e leituras excluídos.", "sucesso");
+                listarTolvas();
+            } else {
+                mostrarNotificacaoCadastroTolva("Erro ao excluir tolva.", "erro");
+            }
+        }).catch(function (erro) {
+            console.log("Erro ao excluir tolva:", erro);
+            mostrarNotificacaoCadastroTolva("Erro ao excluir tolva.", "erro");
         });
     }
 
