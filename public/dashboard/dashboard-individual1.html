@@ -205,7 +205,7 @@
 
 
                         <div class="card-titulo">
-                            <h3>Histórico de Alertas (últimas 24 horas)</h3>
+                            <h3>Histórico de Alertas</h3>
                         </div>
 
                         <div class="card-relatorio" id="card-relatorio-1">
@@ -896,7 +896,7 @@
         return fetch(`/tolvas/buscar-historico/${idEmpresa}/${idTolva}`)
             .then(lerRespostaKpi)
             .then(function (dados) {
-                let historico = dados
+                let historico = dados.reverse()
                 const cardRelatorio = document.getElementById("historico-linhas");
 
                 cardRelatorio.innerHTML = "";
