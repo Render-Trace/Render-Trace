@@ -129,6 +129,7 @@
             </a>
         </nav>
     </details>
+    <div id="notificacao_tolva" class="notificacao-tolva"></div>
 </body>
 
 </html>
@@ -189,17 +190,26 @@
             })
         }).then(function (resposta) {
             if (resposta.ok) {
-                div_mensagem2.textContent = "Tolva editada com sucesso!";
-
+                mostrarNotificacao("Tolva editada com sucesso!", "sucesso");
                 setTimeout(function () {
                     window.location.href = "dashboard-tolvas.html";
-                }, 1500);
+                }, 3000);
             } else {
-                div_mensagem2.textContent = "Erro ao editar tolva.";
+                mostrarNotificacao("Erro ao editar tolva.", "erro");
             }
         }).catch(function (erro) {
             console.log("Erro na requisição:", erro);
-            div_mensagem2.textContent = "Erro ao editar tolva.";
+            mostrarNotificacao("Erro ao editar tolva.", "erro");
         });
+    }
+
+    function mostrarNotificacao(mensagem, tipo) {
+        var notificacao = document.getElementById("notificacao_tolva");
+        notificacao.textContent = mensagem;
+        notificacao.className = `notificacao-tolva ${tipo} mostrar`;
+
+        setTimeout(function () {
+            notificacao.className = "notificacao-tolva";
+        }, 3000);
     }
 </script>

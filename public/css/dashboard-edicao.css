@@ -103,3 +103,29 @@ select {
     font-size: 15px;
 }
 
+.notificacao-tolva {
+    position: fixed;
+    right: 24px;
+    top: 110px;
+    padding: 14px 22px;
+    border-radius: 10px;
+    color: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s;
+    z-index: 1000;
+}
+
+.notificacao-tolva.mostrar {
+    opacity: 1;
+    visibility: visible;
+}
+
+.notificacao-tolva.sucesso {
+    background-color: var(--cor-verde-escuro);
+}
+
+.notificacao-tolva.erro {
+    background-color: #b42318;
+}
+
