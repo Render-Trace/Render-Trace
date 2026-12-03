@@ -6,6 +6,9 @@ var tolvaController = require("../controllers/tolvaController");
 router.get("/listar/:idEmpresa", function (req, res) {
     tolvaController.listarPorEmpresa(req, res);
 });
+router.put("/editar/:idEmpresa/:idTolva", function (req, res) {
+    tolvaController.editar(req, res);
+});
 router.get("/ultima-leitura/:idEmpresa/:idTolva", tolvaController.buscarUltimaLeitura);
 router.get("/estado-atual/:idEmpresa/:idTolva", tolvaController.buscarEstadoAtual);
 router.get("/alerta-atual/:idEmpresa/:idTolva", tolvaController.buscarTempoAlerta);

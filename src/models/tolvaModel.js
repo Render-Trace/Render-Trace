@@ -101,6 +101,15 @@ function listarPorEmpresa(idEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function editar(idEmpresa, idTolva, distanciaMaxima, capacidadeMaxima) {
+    var instrucaoSql = `
+        UPDATE tolva SET distancia_maxima = ${distanciaMaxima}, capacidade_maxima = ${capacidadeMaxima}
+        WHERE id = ${idTolva} AND fk_empresa = ${idEmpresa};
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
 function buscarHistoricoAlertas(idEmpresa, idTolva) {
     var instrucaoSql = `
         SELECT tipo_alerta, inicio_alerta, fim_alerta, duracao_minutos
@@ -145,6 +154,7 @@ module.exports = {
     buscarAlertaMaisLongo,
     buscarLeituras,
     listarPorEmpresa,
+    editar,
     buscarHistoricoAlertas,
     buscarGraficoSemanal,
     buscarAlertasTabela
