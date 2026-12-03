@@ -20,7 +20,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<body onload="validarSessao();">
+<body onload="validarSessao(); atualizarDados()">
 
     <header>
         <div class="header-container">
@@ -266,17 +266,28 @@
 </html>
 
 <script>
-    for (let i = 1; i <= sessionStorage.TOLVAS_EMPRESA; i++) {
-        select_tolva.innerHTML += `<option value="${i}">Tolva ${i}</option>`
-    }
+    let idEmpresa = sessionStorage.ID_EMPRESA;
+    let proximaAtualizacao
 
-    var idEmpresa = sessionStorage.ID_EMPRESA;
-
-    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
+    function atualizarDados() {
         carregarQuantidadeAlertas(idEmpresa);
         tolvaEmPiorEstado(idEmpresa);
-    } else {
-        console.error("Empresa ausente ou inválida. Faça login novamente.");
+        carregarOcupacaoAtual(idEmpresa);
+        MostrarGraficoSemanal(idEmpresa);
+        carregarTabelaAlertas(idEmpresa);
+
+        if (proximaAtualizacao) {
+            clearTimeout(proximaAtualizacao)
+        }
+
+        proximaAtualizacao = setTimeout(() => {
+            atualizarDados()
+        }, 5000)
+    }
+
+
+    for (let i = 1; i <= sessionStorage.TOLVAS_EMPRESA; i++) {
+        select_tolva.innerHTML += `<option value="${i}">Tolva ${i}</option>`
     }
 
     function carregarUltimaLeitura(dados) {
@@ -688,13 +699,7 @@
             });
     }
 
-    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
-        carregarOcupacaoAtual(idEmpresa);
-        MostrarGraficoSemanal(idEmpresa);
-        carregarTabelaAlertas(idEmpresa);
-
-
-    }
+    
 
 
 </script>
