@@ -154,7 +154,9 @@ function buscarGraficoSemanal(idEmpresa, idTolva) {
         FROM vw_grafico_tolva
         WHERE fk_empresa = ${idEmpresa}
         AND fk_tolva = ${idTolva}
-        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY);`;
+        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        AND dt < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        ORDER BY dt;`;
 
     return database.executar(instrucaoSql)
 }
@@ -165,7 +167,9 @@ function buscarAlertasTabela(idEmpresa, idTolva) {
         FROM vw_tabela_tolva
         WHERE fk_empresa = ${idEmpresa}
         AND fk_tolva = ${idTolva}
-        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY);
+        AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        AND dt < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        ORDER BY dt;
         `;
 
     return database.executar(instrucaoSql)
