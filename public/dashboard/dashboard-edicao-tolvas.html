@@ -101,7 +101,7 @@
                         <br>
 
                         <div class="btn-info">
-                            <button id="btn_confirmar"onclick="window.location.href='dashboard-tolvas.html'">Confirmar Edição</button>
+                            <button id="btn_confirmar" onclick="editarTolva()">Confirmar Edição</button>
                             <button id="btn_cancelar">Cancelar</button>
                         </div>
                         <div id="div_mensagem2"></div>
@@ -172,5 +172,34 @@
                 console.log("Erro ao carregar tolva:", erro);
                 div_mensagem2.textContent = "Erro ao carregar os dados da tolva.";
             });
+    }
+
+    function editarTolva() {
+        var idEmpresa = sessionStorage.ID_EMPRESA;
+        var idTolva = sessionStorage.TOLVA_EDITANDO_ID;
+        var distanciaMaxima = input_altura.value;
+        var capacidadeMaxima = input_capacidade.value;
+
+        fetch(`/tolvas/editar/${idEmpresa}/${idTolva}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                distanciaMaxima: distanciaMaxima,
+                capacidadeMaxima: capacidadeMaxima
+            })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                div_mensagem2.textContent = "Tolva editada com sucesso!";
+
+                setTimeout(function () {
+                    window.location.href = "dashboard-tolvas.html";
+                }, 1500);
+            } else {
+                div_mensagem2.textContent = "Erro ao editar tolva.";
+            }
+        }).catch(function (erro) {
+            console.log("Erro na requisição:", erro);
+            div_mensagem2.textContent = "Erro ao editar tolva.";
+        });
     }
 </script>
