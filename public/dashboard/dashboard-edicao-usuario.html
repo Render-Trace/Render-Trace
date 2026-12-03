@@ -105,8 +105,6 @@
                                 onclick="window.location.href='dashboard-usuarios.html'">Cancelar</button>
                         </div>
 
-                        <div id="div_mensagem2"></div>
-
                     </div>
                 </div>
             </div>
@@ -120,7 +118,8 @@
             <span class="acoes-flutuantes__rotulo">Ajuda</span>
         </summary>
         <nav class="acoes-flutuantes__menu" aria-label="Links de ajuda e suporte">
-            <a class="acoes-flutuantes__link" href="../assets/manual/Manual_de_Instalacao_RenderTrace.pdf" download="Manual_de_Instalacao_RenderTrace.pdf" target="_blank" rel="noopener noreferrer">
+            <a class="acoes-flutuantes__link" href="../assets/manual/Manual_de_Instalacao_RenderTrace.pdf"
+                download="Manual_de_Instalacao_RenderTrace.pdf" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                 <span>Manual de Instalação</span>
             </a>
@@ -132,6 +131,7 @@
             </a>
         </nav>
     </details>
+    <div id="notificacao_tolva" class="notificacao-user"></div>
 </body>
 
 </html>
@@ -185,17 +185,27 @@
         }).then(function (resposta) {
             if (resposta.ok) {
                 console.log("Informações do usuário editadas com sucesso!");
-                div_mensagem2.innerHTML = `<span style="color: #164636;">Usuário editado com sucesso!</span>`
+                mostrarNotificacao("Usuário editado com sucesso!", "sucesso");
 
                 setTimeout(function () {
                     window.location.href = 'dashboard-usuarios.html'
                 }, 1500)
 
             } else {
-                console.log("Erro ao editar usuário!");
+                mostrarNotificacao("Erro ao editar usuário.", "erro");
             }
         }).catch(function (erro) {
             console.log("Erro na requisição:", erro);
         });
+    }
+
+    function mostrarNotificacao(mensagem, tipo) {
+        var notificacao = document.getElementById("notificacao_tolva");
+        notificacao.textContent = mensagem;
+        notificacao.className = `notificacao-user ${tipo} mostrar`;
+
+        setTimeout(function () {
+            notificacao.className = "notificacao-user";
+        }, 3000);
     }
 </script>
