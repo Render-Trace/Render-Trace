@@ -144,6 +144,34 @@ function editar(idEmpresa, idTolva, distanciaMaxima, capacidadeMaxima) {
     return database.executar(instrucaoSql);
 }
 
+function excluir(idEmpresa, idTolva) {
+    var instrucaoLeituras = `
+        DELETE leitura
+        FROM leitura
+        JOIN sensor ON leitura.fk_sensor = sensor.id
+        WHERE sensor.fk_tolva = ${idTolva}
+        AND sensor.fk_tolva_empresa = ${idEmpresa};
+    `;
+
+    return database.executar(instrucaoLeituras).then(function () {
+        var instrucaoSensores = `
+            DELETE FROM sensor
+            WHERE fk_tolva = ${idTolva}
+            AND fk_tolva_empresa = ${idEmpresa};
+        `;
+
+        return database.executar(instrucaoSensores).then(function () {
+            var instrucaoTolva = `
+                DELETE FROM tolva
+                WHERE id = ${idTolva}
+                AND fk_empresa = ${idEmpresa};
+            `;
+
+            return database.executar(instrucaoTolva);
+        });
+    });
+}
+
 function buscarHistoricoAlertas(idEmpresa, idTolva) {
     var instrucaoSql = `
         SELECT tipo_alerta, inicio_alerta, fim_alerta, duracao_minutos
@@ -195,6 +223,7 @@ module.exports = {
     buscarSensorPorCodigo,
     cadastrar,
     editar,
+    excluir,
     buscarHistoricoAlertas,
     buscarGraficoSemanal,
     buscarAlertasTabela
