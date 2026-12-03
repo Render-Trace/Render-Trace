@@ -141,6 +141,25 @@ function editar(req, res) {
         });
 }
 
+function excluir(req, res) {
+    var idEmpresa = Number(req.params.idEmpresa);
+    var idTolva = Number(req.params.idTolva);
+
+    if (idEmpresa <= 0 || idTolva <= 0) {
+        return res.status(400).json({ mensagem: "Empresa e tolva devem ter IDs inteiros positivos." });
+    }
+
+    tolvaModel.excluir(idEmpresa, idTolva)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao excluir a tolva:", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 function buscarHistoricoAlertas(req, res){
     var idEmpresa = Number(req.params.idEmpresa);
     var idTolva = Number(req.params.idTolva);
@@ -203,6 +222,7 @@ module.exports = {
     listarPorEmpresa,
     cadastrar,
     editar,
+    excluir,
     buscarHistoricoAlertas,
     buscarGraficoSemanal,
     buscarAlertasTabela
