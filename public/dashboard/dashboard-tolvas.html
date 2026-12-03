@@ -133,40 +133,45 @@
                                 <label for="ipt_tolva">
                                     Descreva os dados da Tolva (Imutável) :
                                 </label>
-                                <input type="text" id="ipt_tolva" value="Tolva 5" disabled>
+                                <input type="text" id="ipt_tolva" value="Nova tolva" disabled>
                             </div>
 
                             <div class="campo">
-                                <label for="ipt_sensor">Sensor:</label>
-                                <select id="ipt_sensor">
-                                    <option value="" disabled selected>
-                                        Selecione o Sensor associado
-                                    </option>
-                                    <option value="1" selected>Sensor - EW919VM</option>
-                                    <option value="2">Sensor - 34RXGHJ</option>
-                                    <option value="2">Sensor - VJCLBJ3</option>
-                                    <option value="2">Sensor - FD56LC0</option>
+                                <label for="ipt_codigo_sensor">Código do novo sensor:</label>
+                                <input type="text" id="ipt_codigo_sensor">
+
+                                <label for="ipt_status_sensor">Status do sensor:</label>
+                                <select id="ipt_status_sensor">
+                                    <option value="1" selected>Ativo</option>
+                                    <option value="0">Inativo</option>
                                 </select>
+
+                                <label for="ipt_dt_instalacao">Data de instalação:</label>
+                                <input type="date" id="ipt_dt_instalacao">
+
+                                <label for="ipt_dt_manutencao">Data de manutenção:</label>
+                                <input type="date" id="ipt_dt_manutencao">
                             </div>
 
                             <div class="campo">
                                 <label for="ipt_altura">
                                     Altura da tolva (m):
                                 </label>
-                                <input id="ipt_altura">
+                                <input type="number" id="ipt_altura" min="1">
                             </div>
 
                             <div class="campo">
                                 <label for="ipt_capacidade">
                                     Capacidade máxima de Volume da tolva (m3):
                                 </label>
-                                <input id="ipt_capacidade">
+                                <input type="number" id="ipt_capacidade" min="1">
                             </div>
 
 
                             <div class="btn-gustavo">
-                                <button>Confirmar Cadastro</button>
+                                <button onclick="cadastrarTolva()">Confirmar Cadastro</button>
                             </div>
+                            <div id="div_mensagem_cadastro_tolva"></div>
                         </details>
 
                         <div class="lista-tolvas">
@@ -201,6 +206,14 @@
             })
             .then(function (tolvas) {
                 lista.innerHTML = "";
+
+                var maiorIdTolva = 0;
+                for (var i = 0; i < tolvas.length; i++) {
+                    if (Number(tolvas[i].id_tolva) > maiorIdTolva) {
+                        maiorIdTolva = Number(tolvas[i].id_tolva);
+                    }
+                }
+                ipt_tolva.value = `Tolva ${maiorIdTolva + 1}`;
 
                 if (tolvas.length === 0) {
                     lista.textContent = "Nenhuma tolva cadastrada para esta empresa.";
@@ -254,5 +267,39 @@
                 console.log("Erro ao carregar tolvas:", erro);
                 lista.textContent = "Erro ao carregar as tolvas.";
             });
+    }
+
+    function cadastrarTolva() {
+        var idEmpresa = sessionStorage.ID_EMPRESA;
+
+        fetch("/tolvas/cadastrar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                idEmpresa: idEmpresa,
+                distanciaMaxima: ipt_altura.value,
+                capacidadeMaxima: ipt_capacidade.value,
+                codigoSensor: ipt_codigo_sensor.value,
+                statusSensor: ipt_status_sensor.value,
+                dtInstalacao: ipt_dt_instalacao.value,
+                dtManutencao: ipt_dt_manutencao.value
+            })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                div_mensagem_cadastro_tolva.textContent = "Tolva e sensor cadastrados com sucesso!";
+                ipt_codigo_sensor.value = "";
+                ipt_altura.value = "";
+                ipt_capacidade.value = "";
+                ipt_dt_instalacao.value = "";
+                ipt_dt_manutencao.value = "";
+                ipt_status_sensor.value = "1";
+                listarTolvas();
+            } else {
+                div_mensagem_cadastro_tolva.textContent = "Erro ao cadastrar tolva e sensor.";
+            }
+        }).catch(function (erro) {
+            console.log("Erro ao cadastrar tolva:", erro);
+            div_mensagem_cadastro_tolva.textContent = "Erro ao cadastrar tolva e sensor.";
+        });
     }
 </script>

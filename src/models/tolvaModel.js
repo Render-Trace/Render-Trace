@@ -101,6 +101,15 @@ function listarPorEmpresa(idEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function buscarSensorPorCodigo(codigoSensor) {
+    var instrucaoSql = `
+        SELECT id FROM sensor
+        WHERE codigo = '${codigoSensor}';
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
 function cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao) {
     var instrucaoSql = `
         SELECT IFNULL(MAX(id), 0) + 1 AS id_tolva
@@ -183,6 +192,7 @@ module.exports = {
     buscarAlertaMaisLongo,
     buscarLeituras,
     listarPorEmpresa,
+    buscarSensorPorCodigo,
     cadastrar,
     editar,
     buscarHistoricoAlertas,

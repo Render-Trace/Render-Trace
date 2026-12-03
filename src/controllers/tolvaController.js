@@ -93,13 +93,25 @@ function cadastrar(req, res) {
         return res.status(400).json({ mensagem: "As datas do sensor são obrigatórias." });
     }
 
-    tolvaModel.cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao)
+    tolvaModel.buscarSensorPorCodigo(codigoSensor)
         .then(function (resultado) {
-            res.status(201).json(resultado);
+            if (resultado.length > 0) {
+                return res.status(400).json({ mensagem: "Esse código de sensor já está cadastrado." });
+            }
+
+            tolvaModel.cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao)
+                .then(function (resultadoCadastro) {
+                    res.status(201).json(resultadoCadastro);
+                })
+                .catch(function (erro) {
+                    console.log(erro);
+                    console.log("Houve um erro ao cadastrar a tolva:", erro.sqlMessage);
+                    res.status(500).json(erro.sqlMessage);
+                });
         })
         .catch(function (erro) {
             console.log(erro);
-            console.log("Houve um erro ao cadastrar a tolva:", erro.sqlMessage);
+            console.log("Houve um erro ao verificar o código do sensor:", erro.sqlMessage);
             res.status(500).json(erro.sqlMessage);
         });
 }
