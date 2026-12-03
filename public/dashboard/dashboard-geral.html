@@ -149,8 +149,9 @@
                                     <option value="4">Tolva 4</option>
                                 </select>
 
-                       <p class="ultima-atualizacao" id="p_ultima_atualizacao"><strong>Última atualização:</strong> --
-                    </p>
+                                <p class="ultima-atualizacao" id="p_ultima_atualizacao"><strong>Última
+                                        atualização:</strong> --
+                                </p>
 
                             </div>
 
@@ -280,27 +281,27 @@
     }
 
     function carregarUltimaLeitura(dados) {
-    var ultimaLeitura = null;
+        var ultimaLeitura = null;
 
-    for (var i = 0; i < dados.length; i++) {
-        if (!dados[i].ultima_leitura) continue;
+        for (var i = 0; i < dados.length; i++) {
+            if (!dados[i].ultima_leitura) continue;
 
-        var data = new Date(dados[i].ultima_leitura);
+            var data = new Date(dados[i].ultima_leitura);
 
-        if (!isNaN(data.getTime()) &&
-            (ultimaLeitura === null || data > ultimaLeitura)) {
-            ultimaLeitura = data;
+            if (!isNaN(data.getTime()) &&
+                (ultimaLeitura === null || data > ultimaLeitura)) {
+                ultimaLeitura = data;
+            }
         }
+
+        var dataFmt = ultimaLeitura
+            ? ultimaLeitura.toLocaleString("pt-BR")
+            : "--";
+
+        document.getElementById("p_ultima_atualizacao").innerHTML =
+            `<strong>Última atualização:</strong> ${dataFmt}`;
     }
 
-    var dataFmt = ultimaLeitura
-        ? ultimaLeitura.toLocaleString("pt-BR")
-        : "--";
-
-    document.getElementById("p_ultima_atualizacao").innerHTML =
-        `<strong>Última atualização:</strong> ${dataFmt}`;
-}
-    
 
 
 
@@ -315,12 +316,12 @@
             .then(function (dados) {
                 var qtdAlertas = dados[0] || {};
 
-                tolvas_disparados.innerHTML = qtdAlertas.tolvas_alerta ?? 0 ;
+                tolvas_disparados.innerHTML = qtdAlertas.tolvas_alerta ?? 0;
                 if (qtdAlertas.tolvas_alerta == 0 || qtdAlertas.tolvas_alerta == null) {
-                  tolvas_disparados.style.color = 'black';
-                    } else {
-                 tolvas_disparados.style.color = '#D02A2D';
-                    }
+                    tolvas_disparados.style.color = 'black';
+                } else {
+                    tolvas_disparados.style.color = '#D02A2D';
+                }
                 alertas_sobrecarga.innerHTML = qtdAlertas.tolvas_sobrecarga ?? 0;
                 alertas_ociosidade.innerHTML = qtdAlertas.tolvas_ociosas ?? 0;
                 total_tolvas.innerHTML = qtdAlertas.tolvas_totais ?? 0;
@@ -466,7 +467,7 @@
                 return resposta.json();
             })
             .then(function (dados) {
-                  carregarUltimaLeitura(dados);
+                carregarUltimaLeitura(dados);
 
                 var nomesTolvas = [];
                 var valoresNormal = [];
@@ -520,7 +521,7 @@
     }
 
 
-  
+
 
     const ctx3 = document.getElementById('grafico_alerta');
 
@@ -555,12 +556,12 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
- datasets: {
-        bar: {
-            barPercentage: 0.8,
-            categoryPercentage: 0.9
-        }
-    },
+            datasets: {
+                bar: {
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.9
+                }
+            },
             plugins: {
                 legend: {
                     labels: {
@@ -606,12 +607,18 @@
                 var valoresManha = [];
                 var valoresTarde = [];
                 var valoresNoite = [];
-console.log(dados)
+                console.log(dados)
 
                 for (var i = 0; i < dados.length; i++) {
                     var dia = dados[i];
 
-                    datas.push(dia.dt)
+                    const data = new Date(dia.dt);
+
+                    datas.push(data.toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit"
+                    }));
+
                     valoresManha.push(Number(dia.manha));
                     valoresTarde.push(Number(dia.tarde));
                     valoresNoite.push(Number(dia.noite));
@@ -631,7 +638,7 @@ console.log(dados)
             });
     }
 
-   function carregarTabelaAlertas(idEmpresa) {
+    function carregarTabelaAlertas(idEmpresa) {
         return fetch(`/geral/tabela-semanal/${idEmpresa}`)
             .then(function (resposta) {
                 if (!resposta.ok) {
@@ -682,13 +689,13 @@ console.log(dados)
             });
     }
 
-   if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
-    carregarOcupacaoAtual(idEmpresa);
-    MostrarGraficoSemanal(idEmpresa);
-    carregarTabelaAlertas(idEmpresa);
-    
-    
-     }
+    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
+        carregarOcupacaoAtual(idEmpresa);
+        MostrarGraficoSemanal(idEmpresa);
+        carregarTabelaAlertas(idEmpresa);
+
+
+    }
 
 
 </script>
