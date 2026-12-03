@@ -101,6 +101,31 @@ function listarPorEmpresa(idEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao) {
+    var instrucaoSql = `
+        SELECT IFNULL(MAX(id), 0) + 1 AS id_tolva
+        FROM tolva
+        WHERE fk_empresa = ${idEmpresa};
+    `;
+
+    return database.executar(instrucaoSql).then(function (resultado) {
+        var idTolva = resultado[0].id_tolva;
+        var instrucaoTolva = `
+            INSERT INTO tolva (id, distancia_maxima, capacidade_maxima, fk_empresa)
+            VALUES (${idTolva}, ${distanciaMaxima}, ${capacidadeMaxima}, ${idEmpresa});
+        `;
+
+        return database.executar(instrucaoTolva).then(function () {
+            var instrucaoSensor = `
+                INSERT INTO sensor (codigo, status_sensor, dt_manutencao, dt_instalacao, fk_tolva, fk_tolva_empresa)
+                VALUES ('${codigoSensor}', ${statusSensor}, '${dtManutencao}', '${dtInstalacao}', ${idTolva}, ${idEmpresa});
+            `;
+
+            return database.executar(instrucaoSensor);
+        });
+    });
+}
+
 function editar(idEmpresa, idTolva, distanciaMaxima, capacidadeMaxima) {
     var instrucaoSql = `
         UPDATE tolva SET distancia_maxima = ${distanciaMaxima}, capacidade_maxima = ${capacidadeMaxima}
@@ -154,6 +179,7 @@ module.exports = {
     buscarAlertaMaisLongo,
     buscarLeituras,
     listarPorEmpresa,
+    cadastrar,
     editar,
     buscarHistoricoAlertas,
     buscarGraficoSemanal,
