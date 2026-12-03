@@ -110,7 +110,7 @@ function buscarSensorPorCodigo(codigoSensor) {
     return database.executar(instrucaoSql);
 }
 
-function cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, dtInstalacao) {
+function cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao) {
     var instrucaoSql = `
         SELECT IFNULL(MAX(id), 0) + 1 AS id_tolva
         FROM tolva
@@ -126,8 +126,8 @@ function cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, d
 
         return database.executar(instrucaoTolva).then(function () {
             var instrucaoSensor = `
-                INSERT INTO sensor (codigo, dt_instalacao, fk_tolva, fk_tolva_empresa)
-                VALUES ('${codigoSensor}', '${dtInstalacao}', ${idTolva}, ${idEmpresa});
+                INSERT INTO sensor (codigo, status_sensor, dt_manutencao, dt_instalacao, fk_tolva, fk_tolva_empresa)
+                VALUES ('${codigoSensor}', ${statusSensor}, '${dtManutencao}', '${dtInstalacao}', ${idTolva}, ${idEmpresa});
             `;
 
             return database.executar(instrucaoSensor);

@@ -143,7 +143,6 @@
 
                                 <label for="ipt_dt_instalacao">Data de instalação:</label>
                                 <input type="date" id="ipt_dt_instalacao">
-
                             </div>
 
                             <div class="campo">
@@ -279,7 +278,7 @@
                 distanciaMaxima: ipt_altura.value,
                 capacidadeMaxima: ipt_capacidade.value,
                 codigoSensor: ipt_codigo_sensor.value,
-                dtInstalacao: ipt_dt_instalacao.value,
+                dtInstalacao: ipt_dt_instalacao.value
             })
         }).then(function (resposta) {
             if (resposta.ok) {

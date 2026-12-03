@@ -76,6 +76,8 @@ function cadastrar(req, res) {
     var capacidadeMaxima = Number(req.body.capacidadeMaxima);
     var codigoSensor = req.body.codigoSensor;
     var dtInstalacao = req.body.dtInstalacao;
+    var statusSensor = 1;
+    var dtManutencao = dtInstalacao;
 
     if (req.body.idEmpresa == undefined || idEmpresa <= 0) {
         return res.status(400).json({ mensagem: "Empresa inválida." });
@@ -86,7 +88,7 @@ function cadastrar(req, res) {
     } else if (codigoSensor == undefined || codigoSensor == "") {
         return res.status(400).json({ mensagem: "O código do sensor é obrigatório." });
     } else if (dtInstalacao == undefined || dtInstalacao == "") {
-        return res.status(400).json({ mensagem: "As datas do sensor são obrigatórias." });
+        return res.status(400).json({ mensagem: "A data de instalação do sensor é obrigatória." });
     }
 
     tolvaModel.buscarSensorPorCodigo(codigoSensor)
@@ -95,7 +97,7 @@ function cadastrar(req, res) {
                 return res.status(400).json({ mensagem: "Esse código de sensor já está cadastrado." });
             }
 
-            tolvaModel.cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, dtInstalacao)
+            tolvaModel.cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao)
                 .then(function (resultadoCadastro) {
                     res.status(201).json(resultadoCadastro);
                 })
