@@ -70,6 +70,40 @@ function listarPorEmpresa(req, res) {
         });
 }
 
+function cadastrar(req, res) {
+    var idEmpresa = Number(req.body.idEmpresa);
+    var distanciaMaxima = Number(req.body.distanciaMaxima);
+    var capacidadeMaxima = Number(req.body.capacidadeMaxima);
+    var codigoSensor = req.body.codigoSensor;
+    var statusSensor = Number(req.body.statusSensor);
+    var dtManutencao = req.body.dtManutencao;
+    var dtInstalacao = req.body.dtInstalacao;
+
+    if (req.body.idEmpresa == undefined || idEmpresa <= 0) {
+        return res.status(400).json({ mensagem: "Empresa inválida." });
+    } else if (req.body.distanciaMaxima == undefined || distanciaMaxima <= 0) {
+        return res.status(400).json({ mensagem: "A distância máxima da tolva deve ser maior que zero." });
+    } else if (req.body.capacidadeMaxima == undefined || capacidadeMaxima <= 0) {
+        return res.status(400).json({ mensagem: "A capacidade máxima da tolva deve ser maior que zero." });
+    } else if (codigoSensor == undefined || codigoSensor == "") {
+        return res.status(400).json({ mensagem: "O código do sensor é obrigatório." });
+    } else if (req.body.statusSensor == undefined || (statusSensor != 0 && statusSensor != 1)) {
+        return res.status(400).json({ mensagem: "O status do sensor é inválido." });
+    } else if (dtManutencao == undefined || dtManutencao == "" || dtInstalacao == undefined || dtInstalacao == "") {
+        return res.status(400).json({ mensagem: "As datas do sensor são obrigatórias." });
+    }
+
+    tolvaModel.cadastrar(idEmpresa, distanciaMaxima, capacidadeMaxima, codigoSensor, statusSensor, dtManutencao, dtInstalacao)
+        .then(function (resultado) {
+            res.status(201).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao cadastrar a tolva:", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 function editar(req, res) {
     var idEmpresa = Number(req.params.idEmpresa);
     var idTolva = Number(req.params.idTolva);
@@ -155,6 +189,7 @@ module.exports = {
     buscarAlertaMaisLongo,
     buscarLeituras,
     listarPorEmpresa,
+    cadastrar,
     editar,
     buscarHistoricoAlertas,
     buscarGraficoSemanal,

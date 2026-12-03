@@ -6,6 +6,9 @@ var tolvaController = require("../controllers/tolvaController");
 router.get("/listar/:idEmpresa", function (req, res) {
     tolvaController.listarPorEmpresa(req, res);
 });
+router.post("/cadastrar", function (req, res) {
+    tolvaController.cadastrar(req, res);
+});
 router.put("/editar/:idEmpresa/:idTolva", function (req, res) {
     tolvaController.editar(req, res);
 });
