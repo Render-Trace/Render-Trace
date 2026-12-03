@@ -12,6 +12,9 @@ router.post("/cadastrar", function (req, res) {
 router.put("/editar/:idEmpresa/:idTolva", function (req, res) {
     tolvaController.editar(req, res);
 });
+router.delete("/excluir/:idEmpresa/:idTolva", function (req, res) {
+    tolvaController.excluir(req, res);
+});
 router.get("/ultima-leitura/:idEmpresa/:idTolva", tolvaController.buscarUltimaLeitura);
 router.get("/estado-atual/:idEmpresa/:idTolva", tolvaController.buscarEstadoAtual);
 router.get("/alerta-atual/:idEmpresa/:idTolva", tolvaController.buscarTempoAlerta);

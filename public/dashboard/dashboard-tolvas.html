@@ -213,7 +213,9 @@
                         maiorIdTolva = Number(tolvas[i].id_tolva);
                     }
                 }
-                ipt_tolva.value = `Tolva ${maiorIdTolva + 1}`;
+                if (sessionStorage.CARGO_USUARIO == 1) {
+                    ipt_tolva.value = `Tolva ${maiorIdTolva + 1}`;
+                }
 
                 if (tolvas.length === 0) {
                     lista.textContent = "Nenhuma tolva cadastrada para esta empresa.";
