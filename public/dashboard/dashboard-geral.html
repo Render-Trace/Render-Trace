@@ -149,8 +149,8 @@
                                     <option value="4">Tolva 4</option>
                                 </select>
 
-                                <p><b class="destaque-atualizacao">Última atualização:</b> 18:10 - 23/10/2026</p>
-
+                       <p class="ultima-atualizacao" id="p_ultima_atualizacao"><strong>Última atualização:</strong> --
+                    </p>
 
                             </div>
 
@@ -298,6 +298,31 @@
         console.error("Empresa ausente ou inválida. Faça login novamente.");
     }
 
+    function carregarUltimaLeitura(dados) {
+    var ultimaLeitura = null;
+
+    for (var i = 0; i < dados.length; i++) {
+        if (!dados[i].ultima_leitura) continue;
+
+        var data = new Date(dados[i].ultima_leitura);
+
+        if (!isNaN(data.getTime()) &&
+            (ultimaLeitura === null || data > ultimaLeitura)) {
+            ultimaLeitura = data;
+        }
+    }
+
+    var dataFmt = ultimaLeitura
+        ? ultimaLeitura.toLocaleString("pt-BR")
+        : "--";
+
+    document.getElementById("p_ultima_atualizacao").innerHTML =
+        `<strong>Última atualização:</strong> ${dataFmt}`;
+}
+    
+
+
+
     function carregarQuantidadeAlertas(idEmpresa) {
         fetch(`/geral/qtd-alertas/${idEmpresa}`)
             .then(function (resposta) {
@@ -309,10 +334,15 @@
             .then(function (dados) {
                 var qtdAlertas = dados[0] || {};
 
-                document.getElementById("tolvas_disparados").textContent = qtdAlertas.tolvas_alerta ?? 0;
-                document.getElementById("alertas_sobrecarga").textContent = qtdAlertas.tolvas_sobrecarga ?? 0;
-                document.getElementById("alertas_ociosidade").textContent = qtdAlertas.tolvas_ociosas ?? 0;
-                document.getElementById("total_tolvas").textContent = qtdAlertas.tolvas_totais ?? 0;
+                tolvas_disparados.innerHTML = qtdAlertas.tolvas_alerta ?? 0 ;
+                if (qtdAlertas.tolvas_alerta == 0 || qtdAlertas.tolvas_alerta == null) {
+                  tolvas_disparados.style.color = 'black';
+                    } else {
+                 tolvas_disparados.style.color = '#D02A2D';
+                    }
+                alertas_sobrecarga.innerHTML = qtdAlertas.tolvas_sobrecarga ?? 0;
+                alertas_ociosidade.innerHTML = qtdAlertas.tolvas_ociosas ?? 0;
+                total_tolvas.innerHTML = qtdAlertas.tolvas_totais ?? 0;
 
             })
             .catch(function (erro) {
@@ -455,6 +485,8 @@
                 return resposta.json();
             })
             .then(function (dados) {
+                  carregarUltimaLeitura(dados);
+
                 var nomesTolvas = [];
                 var valoresNormal = [];
                 var valoresAtencao = [];
@@ -618,8 +650,90 @@ console.log(dados)
             });
     }
 
+ function carregarTabelaAlertas(idEmpresa) {
+        return fetch(`/tolvas/grafico-semanal/${idEmpresa}`)
+            .then(function (dados) {
+                let alertas_tabela = dados
+
+                let datas = [
+                    alertas_tabela[0].dt,
+                    alertas_tabela[1].dt,
+                    alertas_tabela[2].dt,
+                    alertas_tabela[3].dt,
+                    alertas_tabela[4].dt,
+                    alertas_tabela[5].dt,
+                    alertas_tabela[6].dt,
+                ]
+
+                for (let i = 0; i < datas.length; i++) {
+                    datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit"
+                    });
+                }
+
+                let ociosidades = [
+                    alertas_tabela[0].alertas_ociosidade,
+                    alertas_tabela[1].alertas_ociosidade,
+                    alertas_tabela[2].alertas_ociosidade,
+                    alertas_tabela[3].alertas_ociosidade,
+                    alertas_tabela[4].alertas_ociosidade,
+                    alertas_tabela[5].alertas_ociosidade,
+                    alertas_tabela[6].alertas_ociosidade,
+                ]
+
+                let sobrecargas = [
+                    alertas_tabela[0].alertas_sobrecarga,
+                    alertas_tabela[1].alertas_sobrecarga,
+                    alertas_tabela[2].alertas_sobrecarga,
+                    alertas_tabela[3].alertas_sobrecarga,
+                    alertas_tabela[4].alertas_sobrecarga,
+                    alertas_tabela[5].alertas_sobrecarga,
+                    alertas_tabela[6].alertas_sobrecarga,
+                ]
+
+                let alertas_total = [
+                    alertas_tabela[0].alertas_totais,
+                    alertas_tabela[1].alertas_totais,
+                    alertas_tabela[2].alertas_totais,
+                    alertas_tabela[3].alertas_totais,
+                    alertas_tabela[4].alertas_totais,
+                    alertas_tabela[5].alertas_totais,
+                    alertas_tabela[6].alertas_totais,
+                ]
+
+                const tabelaAlertas = document.getElementById("card-relatorio-2");
+
+                tabelaAlertas.innerHTML = `
+                    <div class="linha-titulo">
+                        <span>Data Analisada</span> <span>Alertas de Ociosidade</span>
+                        <span>Alertas de Sobrecarga</span> <span>Alertas totais</span>
+                    </div>
+                    `
+
+                for (let i = 0; i < alertas_total.length; i++) {
+
+                    tabelaAlertas.innerHTML += `
+                    <div class="linha-relatorio">
+                        <span>${datas[i]}</span> <span>${ociosidades[i]}</span> <span>${sobrecargas[i]}</span> <span>${alertas_total[i]}</span>
+                    </div>
+                        `
+
+                }
+
+            })
+            .catch(function (erro) {
+                console.log("Erro ao carregar última leitura:", erro);
+            });
+    }
+
+
    if (Number.isInteger(Number(idEmpresa)) && Number(idEmpresa) > 0) {
     carregarOcupacaoAtual(idEmpresa);
     MostrarGraficoSemanal(idEmpresa);
-}
+    
+    
+     }
+
+
 </script>

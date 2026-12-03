@@ -19,4 +19,7 @@ router.get("/grafico-semanal/:idEmpresa", function (req, res) {
     geralController.GraficoSemanal(req, res);
 });
 
+router.get("/tabela-semanal/:idEmpresa", function (req, res) {
+    geralController.tabelaSemanal(req, res);
+});
 module.exports = router;
