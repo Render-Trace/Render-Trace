@@ -184,10 +184,10 @@
     }
 
     function listarTolvas() {
-        var idEmpresa = Number(sessionStorage.ID_EMPRESA);
+        var idEmpresa = sessionStorage.ID_EMPRESA;
         var lista = document.getElementById("lista_cards_tolvas");
 
-        if (!Number.isInteger(idEmpresa) || idEmpresa <= 0) {
+        if (idEmpresa == undefined) {
             lista.textContent = "Não foi possível identificar a empresa do usuário.";
             return;
         }
@@ -235,6 +235,7 @@
                     editar.className = "btn-editar";
                     editar.textContent = "Editar";
                     editar.addEventListener("click", function () {
+                        sessionStorage.TOLVA_EDITANDO_ID = tolva.id_tolva;
                         window.location.href = "dashboard-edicao-tolvas.html";
                     });
                     var excluir = document.createElement("button");
