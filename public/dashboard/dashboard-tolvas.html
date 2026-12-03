@@ -115,6 +115,7 @@
             </a>
         </nav>
     </details>
+    <div id="notificacao_cadastro_tolva" class="notificacao-tolva"></div>
 </body>
 
 </html>
@@ -171,7 +172,6 @@
                             <div class="btn-gustavo">
                                 <button onclick="cadastrarTolva()">Confirmar Cadastro</button>
                             </div>
-                            <div id="div_mensagem_cadastro_tolva"></div>
                         </details>
 
                         <div class="lista-tolvas">
@@ -286,7 +286,7 @@
             })
         }).then(function (resposta) {
             if (resposta.ok) {
-                div_mensagem_cadastro_tolva.textContent = "Tolva e sensor cadastrados com sucesso!";
+                mostrarNotificacaoCadastroTolva("Tolva e sensor cadastrados com sucesso!", "sucesso");
                 ipt_codigo_sensor.value = "";
                 ipt_altura.value = "";
                 ipt_capacidade.value = "";
@@ -295,11 +295,21 @@
                 ipt_status_sensor.value = "1";
                 listarTolvas();
             } else {
-                div_mensagem_cadastro_tolva.textContent = "Erro ao cadastrar tolva e sensor.";
+                mostrarNotificacaoCadastroTolva("Erro ao cadastrar tolva e sensor.", "erro");
             }
         }).catch(function (erro) {
             console.log("Erro ao cadastrar tolva:", erro);
-            div_mensagem_cadastro_tolva.textContent = "Erro ao cadastrar tolva e sensor.";
+            mostrarNotificacaoCadastroTolva("Erro ao cadastrar tolva e sensor.", "erro");
         });
+    }
+
+    function mostrarNotificacaoCadastroTolva(mensagem, tipo) {
+        var notificacao = document.getElementById("notificacao_cadastro_tolva");
+        notificacao.textContent = mensagem;
+        notificacao.className = `notificacao-tolva ${tipo} mostrar`;
+
+        setTimeout(function () {
+            notificacao.className = "notificacao-tolva";
+        }, 3000);
     }
 </script>
