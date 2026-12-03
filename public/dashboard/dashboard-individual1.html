@@ -732,6 +732,20 @@
             .then(function (dados) {
                 var historico = dados
 
+                for (let i = 0; i < 7; i++) {
+                    if (historico[i] == undefined) {
+                        let data = new Date();
+                        data.setDate(data.getDate() - 6 + i);
+
+                        historico[i] = {
+                            dt: data,
+                            manha: 0,
+                            tarde: 0,
+                            noite: 0
+                        };
+                    }
+                }
+
                 let datas = [
                     historico[0].dt,
                     historico[1].dt,
@@ -915,6 +929,20 @@
             .then(lerRespostaKpi)
             .then(function (dados) {
                 let alertas_tabela = dados
+
+                for (let i = 0; i < 7; i++) {
+                    if (alertas_tabela[i] == undefined) {
+                        let data = new Date();
+                        data.setDate(data.getDate() - 6 + i);
+
+                        alertas_tabela[i] = {
+                            dt: data,
+                            alertas_ociosidade: 0,
+                            alertas_sobrecarga: 0,
+                            alertas_totais: 0
+                        };
+                    }
+                }
 
                 let datas = [
                     alertas_tabela[0].dt,
