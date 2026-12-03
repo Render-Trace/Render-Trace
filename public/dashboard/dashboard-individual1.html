@@ -382,6 +382,14 @@
                 var inicioAlerta = tempo.inicio
                 var h3Atual = document.getElementById("h3_atual");
 
+                if (total === null) {
+                    const agora = new Date();
+                    const horaFormatada = agora.toLocaleTimeString('pt-BR'); 
+
+                    total = 0
+                    inicioAlerta = horaFormatada
+                }
+
                 if (isNaN(Number(total))) {
                     h3Atual.textContent = `${total}`;
                     h3Atual.style.color = "#7ED957";
