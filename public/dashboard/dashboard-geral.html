@@ -169,7 +169,7 @@
 
                         <span class="kpi"><span class="kpi-titulo" style="color: #00000099;">Tolva mais crítica
                                 atualmente</span>
-                            <span class="kpi-info" style="color: #D02A2D;">Tolva <span id="pior_tolva">0</span></span>
+                            <span class="kpi-info" id="kpi_pior_tolva" style="color: #000000;">Tolva <span id="pior_tolva">0</span></span>
                             <span class="kpi-descricao" style="color: #000000;"><span id="tipo_alerta">0</span> agora |
                                 <span id="piorPercentual">0</span>% de
                                 ocupação</span>
@@ -357,6 +357,16 @@
                 pior_tolva.innerHTML = tolva.fk_tolva;
                 tipo_alerta.innerHTML = tolva.estado;
                 piorPercentual.innerHTML = Number(tolva.percentual).toFixed(2);
+
+                if (tolva.estado == "Sobrecarga") {
+                    kpi_pior_tolva.style.color = "#D02A2D";
+                } else if (tolva.estado == "Atenção") {
+                    kpi_pior_tolva.style.color = "#FFA246";
+                } else if (tolva.estado == "Ociosidade") {
+                    kpi_pior_tolva.style.color = "#747474";
+                } else {
+                    kpi_pior_tolva.style.color = "#7ED957";
+                }
 
             })
             .catch(function (erro) {
