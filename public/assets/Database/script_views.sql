@@ -47,7 +47,59 @@ SELECT
     SELECT * FROM vw_tolvas_geral;
 
 
-    -- -- // Tabela Histórico de Alertas, KPI Tempo em Alerta Atual (DASHBOARD INDIVIDUAL) - FIltrar pelo id_tolva e id_empresa // 
+    -- // KPI Tempo em Alerta Atual (DASHBOARD INDIVIDUAL) - Filtrar pelo id_empresa e id_tolva // --
+    CREATE OR REPLACE VIEW vw_alerta_atual_por_tolva AS
+    WITH leituras_com_estado AS (
+        SELECT
+            l.id AS id_leitura,
+            l.fk_sensor,
+            l.dt_leitura,
+            t.fk_empresa AS id_empresa,
+            t.id AS id_tolva,
+            CASE
+                WHEN ROUND((t.distancia_maxima - l.distancia) / t.distancia_maxima * 100, 2) >= 85 THEN 'Sobrecarga'
+                WHEN ROUND((t.distancia_maxima - l.distancia) / t.distancia_maxima * 100, 2) < 10 THEN 'Ociosidade'
+                ELSE 'Normal'
+            END AS estado
+        FROM leitura l
+        JOIN sensor s ON s.id = l.fk_sensor
+        JOIN tolva t ON t.id = s.fk_tolva AND t.fk_empresa = s.fk_tolva_empresa
+    ), ultima_leitura AS (
+        -- A última leitura é identificada pelo maior ID, como na view de ocupação atual.
+        SELECT l.*
+        FROM leituras_com_estado l
+        JOIN (
+            SELECT id_empresa, id_tolva, MAX(id_leitura) AS ultimo_id
+            FROM leituras_com_estado
+            GROUP BY id_empresa, id_tolva
+        ) ult ON ult.ultimo_id = l.id_leitura
+    ), inicio_atual AS (
+        SELECT u.*,
+            (
+                SELECT MIN(l.dt_leitura)
+                FROM leituras_com_estado l
+                WHERE l.fk_sensor = u.fk_sensor
+                  AND l.estado = u.estado
+                  -- Considera apenas a sequência após a última mudança de estado.
+                  AND l.id_leitura > COALESCE((
+                      SELECT MAX(anterior.id_leitura)
+                      FROM leituras_com_estado anterior
+                      WHERE anterior.fk_sensor = u.fk_sensor
+                        AND anterior.estado <> u.estado
+                  ), 0)
+            ) AS inicio
+        FROM ultima_leitura u
+    )
+    SELECT
+        id_empresa,
+        id_tolva,
+        CASE WHEN estado = 'Normal' THEN 'Sem alerta'
+            ELSE CAST(GREATEST(0, TIMESTAMPDIFF(MINUTE, inicio, dt_leitura)) AS CHAR)
+        END AS alerta_atual,
+        CASE WHEN estado = 'Normal' THEN NULL ELSE TIME(inicio) END AS inicio
+    FROM inicio_atual;
+
+    -- // Tabela Histórico de Alertas (DASHBOARD INDIVIDUAL) - Filtrar pelo id_tolva e id_empresa // --
     --      esse não e o estado de operação atual --
     CREATE OR REPLACE VIEW vw_alertas AS
     WITH leituras_com_estado AS (
