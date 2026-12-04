@@ -620,20 +620,37 @@
                 var valoresNoite = [];
                 console.log(dados)
 
-                for (var i = 0; i < dados.length; i++) {
-                    var dia = dados[i];
-
-                    const data = new Date(dia.dt);
-
-                    datas.push(data.toLocaleDateString("pt-BR", {
+                for (var i = 0; i < 7; i++) {
+                    var data = new Date();
+                    data.setDate(data.getDate() - 6 + i);
+                    var dataEsperada = data.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit"
-                    }));
+                    });
+                    var achou = false;
 
-                    valoresManha.push(Number(dia.manha));
-                    valoresTarde.push(Number(dia.tarde));
-                    valoresNoite.push(Number(dia.noite));
+                    datas.push(dataEsperada);
 
+                    for (var j = 0; j < dados.length; j++) {
+                        var dia = dados[j];
+                        var dataAlerta = new Date(dia.dt).toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit"
+                        });
+
+                        if (dataAlerta == dataEsperada && achou == false) {
+                            achou = true;
+                            valoresManha.push(Number(dia.manha));
+                            valoresTarde.push(Number(dia.tarde));
+                            valoresNoite.push(Number(dia.noite));
+                        }
+                    }
+
+                    if (achou == false) {
+                        valoresManha.push(0);
+                        valoresTarde.push(0);
+                        valoresNoite.push(0);
+                    }
                 }
 
                 GraficoSemanal.data.labels = datas;
@@ -660,20 +677,42 @@
             .then(function (dados) {
                 let alertas_tabela = dados
 
-                let datas = alertas_tabela.map(alerta => alerta.dt)
+                let datas = []
+                let ociosidades = []
+                let sobrecargas = []
+                let alertas_total = []
 
-                for (let i = 0; i < datas.length; i++) {
-                    datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
+                for (let i = 0; i < 7; i++) {
+                    let data = new Date();
+                    data.setDate(data.getDate() - 6 + i);
+                    let dataEsperada = data.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit"
                     });
+                    let achou = false;
+
+                    datas.push(dataEsperada);
+
+                    for (let j = 0; j < alertas_tabela.length; j++) {
+                        let dataAlerta = new Date(alertas_tabela[j].dt).toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit"
+                        });
+
+                        if (dataAlerta == dataEsperada && achou == false) {
+                            achou = true;
+                            ociosidades.push(alertas_tabela[j].alertas_ociosidade);
+                            sobrecargas.push(alertas_tabela[j].alertas_sobrecarga);
+                            alertas_total.push(alertas_tabela[j].alertas_totais);
+                        }
+                    }
+
+                    if (achou == false) {
+                        ociosidades.push(0);
+                        sobrecargas.push(0);
+                        alertas_total.push(0);
+                    }
                 }
-
-                let ociosidades = alertas_tabela.map(alerta => alerta.alertas_ociosidade)
-
-                let sobrecargas = alertas_tabela.map(alerta => alerta.alertas_sobrecarga)
-
-                let alertas_total = alertas_tabela.map(alerta => alerta.alertas_totais)
 
                 const tabelaAlertas = document.getElementById("card-relatorio-2");
 

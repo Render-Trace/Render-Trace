@@ -740,66 +740,42 @@
             .then(function (dados) {
                 var historico = dados
 
+                let datas = []
+                let manhas = []
+                let tardes = []
+                let noites = []
+
                 for (let i = 0; i < 7; i++) {
-                    if (historico[i] == undefined) {
-                        let data = new Date();
-                        data.setDate(data.getDate() - 6 + i);
-
-                        historico[i] = {
-                            dt: data,
-                            manha: 0,
-                            tarde: 0,
-                            noite: 0
-                        };
-                    }
-                }
-
-                let datas = [
-                    historico[0].dt,
-                    historico[1].dt,
-                    historico[2].dt,
-                    historico[3].dt,
-                    historico[4].dt,
-                    historico[5].dt,
-                    historico[6].dt,
-                ]
-
-                for (let i = 0; i < datas.length; i++) {
-                    datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
+                    let data = new Date();
+                    data.setDate(data.getDate() - 6 + i);
+                    let dataEsperada = data.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit"
                     });
+                    let achou = false;
+
+                    datas.push(dataEsperada);
+
+                    for (let j = 0; j < historico.length; j++) {
+                        let dataAlerta = new Date(historico[j].dt).toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit"
+                        });
+
+                        if (dataAlerta == dataEsperada && achou == false) {
+                            achou = true;
+                            manhas.push(historico[j].manha);
+                            tardes.push(historico[j].tarde);
+                            noites.push(historico[j].noite);
+                        }
+                    }
+
+                    if (achou == false) {
+                        manhas.push(0);
+                        tardes.push(0);
+                        noites.push(0);
+                    }
                 }
-
-                let manhas = [
-                    historico[0].manha,
-                    historico[1].manha,
-                    historico[2].manha,
-                    historico[3].manha,
-                    historico[4].manha,
-                    historico[5].manha,
-                    historico[6].manha,
-                ]
-
-                let tardes = [
-                    historico[0].tarde,
-                    historico[1].tarde,
-                    historico[2].tarde,
-                    historico[3].tarde,
-                    historico[4].tarde,
-                    historico[5].tarde,
-                    historico[6].tarde,
-                ]
-
-                let noites = [
-                    historico[0].noite,
-                    historico[1].noite,
-                    historico[2].noite,
-                    historico[3].noite,
-                    historico[4].noite,
-                    historico[5].noite,
-                    historico[6].noite,
-                ]
 
                 let maiorAlerta = 0
 
@@ -826,23 +802,23 @@
                 graficoSemanal = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: [datas[0], datas[1], datas[2], datas[3], datas[4], datas[5], datas[6]],
+                        labels: datas,
                         datasets: [
                             {
                                 label: 'Manhã (00:00 às 11:59)',
-                                data: [manhas[0], manhas[1], manhas[2], manhas[3], manhas[4], manhas[5], manhas[6]],
+                                data: manhas,
                                 backgroundColor: '#A9F0FF',
                                 borderWidth: 0
                             },
                             {
                                 label: 'Tarde (12:00 às 17:59)',
-                                data: [tardes[0], tardes[1], tardes[2], tardes[3], tardes[4], tardes[5], tardes[6]],
+                                data: tardes,
                                 backgroundColor: '#00CBF5',
                                 borderWidth: 0
                             },
                             {
                                 label: 'Noite (18:00 às 23:59)',
-                                data: [noites[0], noites[1], noites[2], noites[3], noites[4], noites[5], noites[6]],
+                                data: noites,
                                 backgroundColor: '#134A56',
                                 borderWidth: 1
                             }
@@ -910,14 +886,19 @@
                             minute: "2-digit"
                         }).replace(",", " -");
 
-                    const fim = new Date(historico[i].fim_alerta)
-                        .toLocaleString("pt-BR", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit"
-                        })
-                        .replace(",", " -");
+                    let fim;
+                    if (historico[i].fim_alerta == null) {
+                        fim = "Em andamento";
+                    } else {
+                        fim = new Date(historico[i].fim_alerta)
+                            .toLocaleString("pt-BR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                hour: "2-digit",
+                                minute: "2-digit"
+                            })
+                            .replace(",", " -");
+                    }
 
                     cardRelatorio.innerHTML +=
                         `<div class="linha-relatorio">
@@ -938,66 +919,42 @@
             .then(function (dados) {
                 let alertas_tabela = dados
 
+                let datas = []
+                let ociosidades = []
+                let sobrecargas = []
+                let alertas_total = []
+
                 for (let i = 0; i < 7; i++) {
-                    if (alertas_tabela[i] == undefined) {
-                        let data = new Date();
-                        data.setDate(data.getDate() - 6 + i);
-
-                        alertas_tabela[i] = {
-                            dt: data,
-                            alertas_ociosidade: 0,
-                            alertas_sobrecarga: 0,
-                            alertas_totais: 0
-                        };
-                    }
-                }
-
-                let datas = [
-                    alertas_tabela[0].dt,
-                    alertas_tabela[1].dt,
-                    alertas_tabela[2].dt,
-                    alertas_tabela[3].dt,
-                    alertas_tabela[4].dt,
-                    alertas_tabela[5].dt,
-                    alertas_tabela[6].dt,
-                ]
-
-                for (let i = 0; i < datas.length; i++) {
-                    datas[i] = new Date(datas[i]).toLocaleDateString("pt-BR", {
+                    let data = new Date();
+                    data.setDate(data.getDate() - 6 + i);
+                    let dataEsperada = data.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit"
                     });
+                    let achou = false;
+
+                    datas.push(dataEsperada);
+
+                    for (let j = 0; j < alertas_tabela.length; j++) {
+                        let dataAlerta = new Date(alertas_tabela[j].dt).toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit"
+                        });
+
+                        if (dataAlerta == dataEsperada && achou == false) {
+                            achou = true;
+                            ociosidades.push(alertas_tabela[j].alertas_ociosidade);
+                            sobrecargas.push(alertas_tabela[j].alertas_sobrecarga);
+                            alertas_total.push(alertas_tabela[j].alertas_totais);
+                        }
+                    }
+
+                    if (achou == false) {
+                        ociosidades.push(0);
+                        sobrecargas.push(0);
+                        alertas_total.push(0);
+                    }
                 }
-
-                let ociosidades = [
-                    alertas_tabela[0].alertas_ociosidade,
-                    alertas_tabela[1].alertas_ociosidade,
-                    alertas_tabela[2].alertas_ociosidade,
-                    alertas_tabela[3].alertas_ociosidade,
-                    alertas_tabela[4].alertas_ociosidade,
-                    alertas_tabela[5].alertas_ociosidade,
-                    alertas_tabela[6].alertas_ociosidade,
-                ]
-
-                let sobrecargas = [
-                    alertas_tabela[0].alertas_sobrecarga,
-                    alertas_tabela[1].alertas_sobrecarga,
-                    alertas_tabela[2].alertas_sobrecarga,
-                    alertas_tabela[3].alertas_sobrecarga,
-                    alertas_tabela[4].alertas_sobrecarga,
-                    alertas_tabela[5].alertas_sobrecarga,
-                    alertas_tabela[6].alertas_sobrecarga,
-                ]
-
-                let alertas_total = [
-                    alertas_tabela[0].alertas_totais,
-                    alertas_tabela[1].alertas_totais,
-                    alertas_tabela[2].alertas_totais,
-                    alertas_tabela[3].alertas_totais,
-                    alertas_tabela[4].alertas_totais,
-                    alertas_tabela[5].alertas_totais,
-                    alertas_tabela[6].alertas_totais,
-                ]
 
                 const tabelaAlertas = document.getElementById("card-relatorio-2");
 

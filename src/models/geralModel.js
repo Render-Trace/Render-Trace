@@ -60,9 +60,10 @@ function buscarOcupacaoAtual(idEmpresa) {
 
 function GraficoSemanal(idEmpresa) {
     var instrucaoSql = `
-    SELECT * FROM vw_grafico_geral
+    SELECT dt, manha, tarde, noite FROM vw_grafico_geral
     WHERE fk_empresa = ${idEmpresa}
-    limit 7;`;
+    AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+    ORDER BY dt;`;
 
     return database.executar(instrucaoSql)
 }
@@ -72,7 +73,8 @@ function tabelaSemanal(idEmpresa) {
      SELECT dt, alertas_ociosidade, alertas_sobrecarga, alertas_totais
      FROM vw_tabela_geral
      WHERE fk_empresa = ${idEmpresa}
-    AND dt >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);`;
+     AND dt >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+     ORDER BY dt;`;
 
     return database.executar(instrucaoSql)
 }
