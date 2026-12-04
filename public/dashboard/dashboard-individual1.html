@@ -377,24 +377,21 @@
         return fetch(`/tolvas/alerta-atual/${idEmpresa}/${idTolva}`)
             .then(lerRespostaKpi)
             .then(function (dados) {
-                var tempo = dados || {};
-                var total = tempo.alerta_atual;
-                var inicioAlerta = tempo.inicio
                 var h3Atual = document.getElementById("h3_atual");
+                var h5Atual = document.getElementById("h5_atual");
 
-                if (total === null) {
-                    const agora = new Date();
-                    const horaFormatada = agora.toLocaleTimeString('pt-BR'); 
-
-                    total = 0
-                    inicioAlerta = horaFormatada
+                if (!dados || dados.alerta_atual == null) {
+                    h3Atual.textContent = "Sem leitura";
+                    h3Atual.style.color = "#747474";
+                    h5Atual.textContent = "Aguardando leitura da tolva";
+                    return;
                 }
 
+                var total = dados.alerta_atual;
                 if (isNaN(Number(total))) {
                     h3Atual.textContent = `${total}`;
                     h3Atual.style.color = "#7ED957";
-                    document.getElementById("h5_atual").textContent =
-                        `Sem alerta no momento`;
+                    h5Atual.textContent = "Sem alerta no momento";
                 } else {
                     h3Atual.textContent = `${total}min`;
                     if (total < 10) {
@@ -404,14 +401,16 @@
                     } else {
                         h3Atual.style.color = "#D02A2D"
                     }
-                    document.getElementById("h5_atual").textContent =
-                        `Alerta iniciado às ${inicioAlerta}`;
+                    h5Atual.textContent = `Alerta iniciado às ${dados.inicio}`;
                 }
 
 
             })
             .catch(function (erro) {
                 console.log("Erro ao carregar tempo em alerta:", erro);
+                document.getElementById("h3_atual").textContent = "Indisponível";
+                document.getElementById("h3_atual").style.color = "#747474";
+                document.getElementById("h5_atual").textContent = "Não foi possível atualizar o alerta";
             });
     }
 

@@ -41,17 +41,37 @@ function buscarQuantidadeAlertas(idEmpresa, idTolva) {
 
 function buscarTempoAlerta(idEmpresa, idTolva) {
     var instrucaoSql = `
-        select case
-        when perc_cheia >= 85 then (SELECT duracao_minutos FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1)
-        when perc_cheia < 10 then (SELECT duracao_minutos FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1)
-        else 'Sem alerta'
-        end as alerta_atual,
-        TIME((SELECT inicio_alerta FROM vw_alertas a WHERE it.id_tolva = a.id_tolva AND it.fk_empresa = a.id_empresa order by inicio_alerta desc limit 1))
-        inicio
-        from vw_infos_tolvas_individuais it
-        WHERE fk_empresa = ${idEmpresa}
-          AND id_tolva = ${idTolva}
-          limit 1;
+        WITH leituras_com_estado AS (
+            SELECT l.id, l.fk_sensor, l.dt_leitura,
+                CASE
+                    WHEN ROUND((t.distancia_maxima - l.distancia) / t.distancia_maxima * 100, 2) >= 85 THEN 'Sobrecarga'
+                    WHEN ROUND((t.distancia_maxima - l.distancia) / t.distancia_maxima * 100, 2) < 10 THEN 'Ociosidade'
+                    ELSE 'Normal'
+                END AS estado
+            FROM leitura l
+            JOIN sensor s ON s.id = l.fk_sensor
+            JOIN tolva t ON t.id = s.fk_tolva AND t.fk_empresa = s.fk_tolva_empresa
+            WHERE t.fk_empresa = ${idEmpresa} AND t.id = ${idTolva}
+        ), ultima_leitura AS (
+            -- A view de ocupação atual também identifica a última leitura pelo maior ID.
+            SELECT * FROM leituras_com_estado ORDER BY id DESC LIMIT 1
+        ), inicio_atual AS (
+            SELECT MIN(l.dt_leitura) AS inicio
+            FROM leituras_com_estado l
+            JOIN ultima_leitura u ON u.fk_sensor = l.fk_sensor AND u.estado = l.estado
+            -- O episódio atual contém apenas leituras após a última mudança de estado.
+            WHERE l.id > COALESCE((
+                SELECT MAX(anterior.id)
+                FROM leituras_com_estado anterior
+                WHERE anterior.fk_sensor = u.fk_sensor AND anterior.estado <> u.estado
+            ), 0)
+        )
+        SELECT
+            CASE WHEN u.estado = 'Normal' THEN 'Sem alerta'
+                ELSE CAST(GREATEST(0, TIMESTAMPDIFF(MINUTE, i.inicio, u.dt_leitura)) AS CHAR)
+            END AS alerta_atual,
+            CASE WHEN u.estado = 'Normal' THEN NULL ELSE TIME(i.inicio) END AS inicio
+        FROM ultima_leitura u CROSS JOIN inicio_atual i;
     `;
     return database.executar(instrucaoSql);
 }
